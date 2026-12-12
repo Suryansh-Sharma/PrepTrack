@@ -1,5 +1,6 @@
 package com.suryansh.preptrack.core.features.auth.domain;
 
+import com.suryansh.preptrack.core.features.problems.domain.CatalogProblem;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,7 +34,7 @@ public class AppUser {
     private Instant lockedUntil;
     private Instant createdAt;
     private Instant updatedAt;
-@Enumerated(EnumType.STRING)
+    @Enumerated(EnumType.STRING)
     private Role role;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -44,11 +45,12 @@ public class AppUser {
     private List<PasswordResetToken> passwordResetTokens = new ArrayList<>();
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<PasswordHistory> passwordHistories = new ArrayList<>();
+    @OneToMany(mappedBy = "createdBy",cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<CatalogProblem> catalogProblems = new ArrayList<>();
 
     public enum Status {
         PENDING_VERIFICATION, ACTIVE, LOCKED, DELETED
     }
-
     public enum Plan {FREE,PRO,PREMIUM}
     public enum Role {ADMIN,MANAGER,USER}
 }

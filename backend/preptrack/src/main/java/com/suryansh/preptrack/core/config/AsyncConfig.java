@@ -21,4 +21,15 @@ public class AsyncConfig {
         executor.initialize();
         return executor;
     }
+
+    @Bean(name = "securityAwareExecutor")
+    public Executor securityAwareExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(10);
+        executor.setQueueCapacity(100);
+        executor.setThreadNamePrefix("security-async-");
+        executor.initialize();
+        return new org.springframework.security.concurrent.DelegatingSecurityContextExecutor(executor);
+    }
 }
