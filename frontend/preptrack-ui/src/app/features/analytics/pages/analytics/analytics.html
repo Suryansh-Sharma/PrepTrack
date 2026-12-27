@@ -253,5 +253,40 @@
         <p class="text-sm" style="color: var(--text-secondary)">No attempts logged yet.</p>
       }
     </div>
+
+    <!-- Review History -->
+    <div class="card p-6">
+      <h2 class="text-base font-semibold mb-4" style="color: var(--text-primary)">
+        Review History
+      </h2>
+      @if (reviewHistory().length) {
+        <ul class="divide-y" style="border-color: var(--border-muted)">
+          @for (r of reviewHistory(); track r.id) {
+            <li class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
+              <div class="flex items-center gap-2">
+                <span class="font-medium" style="color: var(--text-primary)">
+                  {{ r.problemTitle }}
+                </span>
+                @if (r.lapsed) {
+                  <span
+                    class="text-xs px-2 py-0.5 rounded font-medium"
+                    style="background: var(--bg-danger-dim); color: var(--color-danger)"
+                  >
+                    Lapsed
+                  </span>
+                }
+              </div>
+              <div class="flex items-center gap-3 text-xs" style="color: var(--text-secondary)">
+                <span>Next interval: {{ r.intervalDays }}d</span>
+                <span>Ease {{ r.easeFactor | number: '1.2-2' }}</span>
+                <span style="color: var(--text-muted)">{{ r.reviewedAt | date: 'short' }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-sm" style="color: var(--text-secondary)">No review history yet.</p>
+      }
+    </div>
   }
 </div>

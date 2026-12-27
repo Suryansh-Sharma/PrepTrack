@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { PageResponse } from '../../dashboard/models/dashboard.model';
-import { CompleteReviewRequest, ReviewItem } from '../models/review.model';
+import { CompleteReviewRequest, ReviewHistoryItem, ReviewItem } from '../models/review.model';
 
 @Injectable({
   providedIn: 'root',
@@ -29,5 +29,12 @@ export class ReviewService {
 
   skipReview(problemId: number): Observable<ReviewItem> {
     return this.http.post<ReviewItem>(`${this.apiUrl}/problems/${problemId}/review/skip`, {});
+  }
+
+  getReviewHistory(page = 0, size = 10): Observable<PageResponse<ReviewHistoryItem>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<PageResponse<ReviewHistoryItem>>(`${this.apiUrl}/me/reviews/history`, {
+      params,
+    });
   }
 }

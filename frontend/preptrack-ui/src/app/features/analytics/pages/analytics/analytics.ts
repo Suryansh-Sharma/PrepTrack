@@ -10,6 +10,8 @@ import {
   TopicData,
 } from '../../../dashboard/models/dashboard.model';
 import { DashboardService } from '../../../dashboard/services/dashboard.service';
+import { ReviewHistoryItem } from '../../../reviews/models/review.model';
+import { ReviewService } from '../../../reviews/services/review.service';
 
 @Component({
   selector: 'pt-analytics',
@@ -20,12 +22,14 @@ import { DashboardService } from '../../../dashboard/services/dashboard.service'
 export class Analytics implements OnInit {
   private readonly dashboardService = inject(DashboardService);
   private readonly attemptService = inject(AttemptService);
+  private readonly reviewService = inject(ReviewService);
   private readonly destroyRef = inject(DestroyRef);
 
   selectedPeriod = signal<ProgressPeriod>('THIRTY_DAYS');
   progress = signal<DashboardProgressResponse | null>(null);
   topics = signal<TopicData[]>([]);
   attempts = signal<AttemptResponse[]>([]);
+  reviewHistory = signal<ReviewHistoryItem[]>([]);
   isLoading = signal<boolean>(true);
   error = signal<string | null>(null);
 
@@ -50,6 +54,7 @@ export class Analytics implements OnInit {
       progress: this.dashboardService.getProgress(this.selectedPeriod()),
       topics: this.dashboardService.getTopicProgress(),
       attempts: this.attemptService.getUserAttempts(0, 10),
+      reviewHistory: this.reviewService.getReviewHistory(0, 10),
     })
       .pipe(
         takeUntilDestroyed(this.destroyRef),
@@ -60,6 +65,7 @@ export class Analytics implements OnInit {
           this.progress.set(res.progress);
           this.topics.set(res.topics.topics);
           this.attempts.set(res.attempts.content);
+          this.reviewHistory.set(res.reviewHistory.content);
         },
         error: () => {
           this.error.set('Failed to load analytics !!');

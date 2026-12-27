@@ -16,3 +16,14 @@ export interface ReviewItem {
 export interface CompleteReviewRequest {
   confidence: number; // 1 (Again) to 5 (Easy)
 }
+
+export interface ReviewHistoryItem {
+  id: number;
+  problemId: number;
+  problemTitle: string;
+  reviewedAt: string;
+  intervalDays: number;
+  repetition: number | null;
+  easeFactor: number;
+  lapsed: boolean;
+}
