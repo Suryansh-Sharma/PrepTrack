@@ -56,6 +56,7 @@ public class CompleteReviewHandler {
         attempt.setApproachNotes("Flashcard Review");
         attempt.setSolutionCode("");
         attempt.setLanguage("None");
+        attempt.setCreatedAt(Instant.now());
         
         attempt = attemptRepository.save(attempt);
 
