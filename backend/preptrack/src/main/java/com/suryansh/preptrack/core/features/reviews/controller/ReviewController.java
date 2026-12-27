@@ -2,9 +2,11 @@ package com.suryansh.preptrack.core.features.reviews.controller;
 
 import com.suryansh.preptrack.core.features.reviews.command.completeReview.CompleteReviewCommand;
 import com.suryansh.preptrack.core.features.reviews.command.completeReview.CompleteReviewHandler;
+import com.suryansh.preptrack.core.features.reviews.query.dto.ReviewHistoryResponseDto;
 import com.suryansh.preptrack.core.features.reviews.query.dto.ReviewResponseDto;
 import com.suryansh.preptrack.core.features.reviews.query.dueReviews.GetDueReviews;
 import com.suryansh.preptrack.core.features.reviews.query.dueReviews.GetReviewQuery;
+import com.suryansh.preptrack.core.features.reviews.query.history.GetReviewHistory;
 import com.suryansh.preptrack.core.features.reviews.query.review.GetProblemReview;
 import com.suryansh.preptrack.core.features.reviews.query.upcomingReviews.GetUpcomingReviews;
 import com.suryansh.preptrack.core.shared.dto.PageResponse;
@@ -25,6 +27,7 @@ public class ReviewController {
     private final GetProblemReview getProblemReview;
     private final CompleteReviewHandler completeReviewHandler;
     private final SkipReviewHandler skipReviewHandler;
+    private final GetReviewHistory getReviewHistory;
 
     @GetMapping("/me/reviews/due")
     public PageResponse<ReviewResponseDto> getDueReviews(@RequestParam(required = false, defaultValue = "nextReviewDate") String sortBy, @RequestParam(required = false, defaultValue = "ASC") SortDirectionRequest sortDirection,
@@ -40,6 +43,14 @@ public class ReviewController {
         var pageRequest = new PageRequest(size, page);
         var query = new GetReviewQuery(sortBy, sortDirection, pageRequest);
         return getUpcomingReviews.handle(query);
+    }
+
+    @GetMapping("/me/reviews/history")
+    public PageResponse<ReviewHistoryResponseDto> getReviewHistory(
+            @RequestParam(required = false, defaultValue = "0") int page,
+            @RequestParam(required = false, defaultValue = "10") int size
+    ) {
+        return getReviewHistory.handle(page, size);
     }
 
     @GetMapping("/me/problems/{problemId}/review")
