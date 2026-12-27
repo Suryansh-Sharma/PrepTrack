@@ -49,6 +49,11 @@ export const routes: Routes = [
       { path: 'change-password', component: ChangePassword },
       { path: 'problems', component: ProblemListPage },
       { path: 'flashcards', component: Flashcards },
+      {
+        path: 'analytics',
+        loadComponent: () =>
+          import('./features/analytics/pages/analytics/analytics').then((m) => m.Analytics),
+      },
     ],
   },
 
