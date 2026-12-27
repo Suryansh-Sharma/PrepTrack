@@ -1,0 +1,229 @@
+<div class="p-8 max-w-4xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-muted pb-4">
+    <div>
+      <h1 class="text-3xl font-bold" style="color: var(--text-primary)">Flashcards</h1>
+      <p class="text-sm mt-1" style="color: var(--text-secondary)">
+        Spaced repetition review queue (SM-2).
+      </p>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span
+        class="text-xs font-semibold px-3 py-1.5 rounded-lg"
+        style="
+          background: var(--color-primary-glow);
+          color: var(--color-primary);
+          border: 1px solid var(--border-active);
+        "
+      >
+        {{ remainingCount() }} Due
+      </span>
+      <span
+        class="text-xs font-medium px-3 py-1.5 rounded-lg"
+        style="
+          background-color: var(--bg-card);
+          color: var(--text-secondary);
+          border: 1px solid var(--border-muted);
+        "
+      >
+        {{ upcomingReviews().length }} Upcoming
+      </span>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div
+      class="h-72 rounded-xl animate-pulse"
+      style="background-color: var(--bg-card); border: 1px solid var(--border-muted)"
+    ></div>
+  } @else if (error()) {
+    <!-- Error -->
+    <div
+      class="p-4 rounded-xl flex items-center justify-between"
+      style="
+        background: var(--bg-danger-dim);
+        color: var(--color-danger);
+        border: 1px solid var(--border-danger-dim);
+      "
+    >
+      <p class="text-sm">{{ error() }}</p>
+      <button type="button" (click)="loadReviews()" class="btn btn-primary" style="font-size: 0.75rem">
+        Retry
+      </button>
+    </div>
+  } @else if (currentCard(); as card) {
+    <!-- Active Flashcard -->
+    <div class="card p-8 space-y-6">
+      <div class="flex items-center justify-between text-xs" style="color: var(--text-muted)">
+        <span>Card {{ currentIndex() + 1 }} of {{ dueReviews().length }}</span>
+        @if (card.lapsed) {
+          <span
+            class="px-2 py-0.5 rounded font-medium"
+            style="
+              background: var(--bg-danger-dim);
+              color: var(--color-danger);
+              border: 1px solid var(--border-danger-dim);
+            "
+          >
+            Lapsed
+          </span>
+        }
+      </div>
+
+      <div class="py-6 text-center space-y-3">
+        <p class="text-xs uppercase tracking-wider" style="color: var(--text-muted)">
+          Problem #{{ card.problemId }}
+        </p>
+        <h2 class="text-2xl font-bold" style="color: var(--text-primary)">
+          {{ card.problemTitle }}
+        </h2>
+      </div>
+
+      @if (!isRevealed()) {
+        <div class="flex justify-center gap-3 pt-2">
+          <button type="button" (click)="revealCard()" class="btn btn-primary px-6 py-2.5">
+            Show Details & Rate
+          </button>
+          <button
+            type="button"
+            (click)="skipCard()"
+            [disabled]="isSubmitting()"
+            class="btn btn-ghost px-4 py-2.5"
+          >
+            Skip (+1d)
+          </button>
+        </div>
+      } @else {
+        <!-- Revealed SM-2 Metadata -->
+        <div
+          class="grid grid-cols-3 gap-4 p-4 rounded-xl text-center"
+          style="background-color: var(--bg-space); border: 1px solid var(--border-muted)"
+        >
+          <div>
+            <p class="text-xs" style="color: var(--text-muted)">Interval</p>
+            <p class="text-sm font-semibold mt-1" style="color: var(--text-primary)">
+              {{ card.intervalDays }}d
+            </p>
+          </div>
+          <div>
+            <p class="text-xs" style="color: var(--text-muted)">Repetitions</p>
+            <p class="text-sm font-semibold mt-1" style="color: var(--text-primary)">
+              {{ card.repetition }}
+            </p>
+          </div>
+          <div>
+            <p class="text-xs" style="color: var(--text-muted)">Ease Factor</p>
+            <p class="text-sm font-semibold mt-1" style="color: var(--color-accent)">
+              {{ card.easeFactor | number: '1.2-2' }}
+            </p>
+          </div>
+        </div>
+
+        <!-- Rating Buttons (1..5) -->
+        <div class="space-y-3 pt-2">
+          <p class="text-xs text-center" style="color: var(--text-secondary)">
+            How well did you recall the approach?
+          </p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button
+              type="button"
+              (click)="rateCard(1)"
+              [disabled]="isSubmitting()"
+              class="btn py-2.5 text-sm font-semibold"
+              style="
+                background: var(--bg-danger-dim);
+                color: var(--color-danger);
+                border: 1px solid var(--border-danger-dim);
+              "
+            >
+              Again (1)
+            </button>
+            <button
+              type="button"
+              (click)="rateCard(3)"
+              [disabled]="isSubmitting()"
+              class="btn py-2.5 text-sm font-semibold"
+              style="
+                background: var(--bg-warning-dim);
+                color: var(--color-warning);
+                border: 1px solid var(--border-warning-dim);
+              "
+            >
+              Hard (3)
+            </button>
+            <button
+              type="button"
+              (click)="rateCard(4)"
+              [disabled]="isSubmitting()"
+              class="btn py-2.5 text-sm font-semibold"
+              style="
+                background: var(--color-primary-glow);
+                color: var(--color-primary);
+                border: 1px solid var(--border-active);
+              "
+            >
+              Good (4)
+            </button>
+            <button
+              type="button"
+              (click)="rateCard(5)"
+              [disabled]="isSubmitting()"
+              class="btn py-2.5 text-sm font-semibold"
+              style="
+                background: var(--bg-success-dim);
+                color: var(--color-success);
+                border: 1px solid var(--border-success-dim);
+              "
+            >
+              Easy (5)
+            </button>
+          </div>
+          <div class="flex justify-center pt-1">
+            <button
+              type="button"
+              (click)="skipCard()"
+              [disabled]="isSubmitting()"
+              class="btn btn-ghost text-xs"
+            >
+              Skip for today (+1d)
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  } @else {
+    <!-- All Caught Up -->
+    <div class="card p-8 text-center space-y-3">
+      <p class="text-xl font-bold" style="color: var(--color-success)">All Caught Up!</p>
+      <p class="text-sm" style="color: var(--text-secondary)">
+        You have no due flashcards right now.
+      </p>
+      <button type="button" (click)="loadReviews()" class="btn btn-ghost text-xs">
+        Refresh Queue
+      </button>
+    </div>
+  }
+
+  <!-- Upcoming Reviews Preview -->
+  @if (!isLoading() && upcomingReviews().length) {
+    <div class="card p-5">
+      <h2 class="text-base font-semibold mb-3" style="color: var(--text-primary)">
+        Upcoming Reviews
+      </h2>
+      <ul class="divide-y" style="border-color: var(--border-muted)">
+        @for (item of upcomingReviews(); track item.id) {
+          <li class="py-2.5 flex items-center justify-between text-sm">
+            <span class="font-medium" style="color: var(--text-primary)">
+              {{ item.problemTitle }}
+            </span>
+            <span class="text-xs" style="color: var(--text-secondary)">
+              Due {{ item.nextReviewDate | date: 'mediumDate' }} · {{ item.intervalDays }}d
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  }
+</div>

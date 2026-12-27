@@ -11,6 +11,8 @@ import { AuthLayoutComponent } from './layout/auth-layout-component/auth-layout-
 import { ForgotPassword } from './features/auth/pages/forgot-password/forgot-password';
 import { ResetPassword } from './features/auth/pages/reset-password/reset-password';
 import { ChangePassword } from './features/auth/pages/change-password/change-password';
+import { ProblemListPage } from './features/problems/pages/problem-list/problem-list-page/problem-list-page';
+import { Flashcards } from './features/reviews/pages/flashcards/flashcards';
 
 export const routes: Routes = [
   // GUEST ROUTES (Uses Minimal Layout, protected by guestGuard)
@@ -26,7 +28,7 @@ export const routes: Routes = [
       { path: 'reset-password', component: ResetPassword },
     ],
   },
-  
+
   // PUBLIC ROUTES (Uses Minimal Layout, no guards)
   {
     path: '',
@@ -34,7 +36,7 @@ export const routes: Routes = [
     children: [
       { path: 'pending-verification', component: PendingVerification },
       { path: 'verify-email', component: VerifyEmailPage },
-    ]
+    ],
   },
 
   // AUTHENTICATED ROUTES (Uses Main Layout with Navbar & Sidebar)
@@ -45,9 +47,11 @@ export const routes: Routes = [
     children: [
       { path: 'dashboard', component: DashboardPage },
       { path: 'change-password', component: ChangePassword },
+      { path: 'problems', component: ProblemListPage },
+      { path: 'flashcards', component: Flashcards },
     ],
   },
-  
+
   // WILDCARD ROUTE (Must be at the very bottom, outside of all children!)
-  { path: '**', redirectTo: '/login' }
+  { path: '**', redirectTo: '/login' },
 ];
