@@ -631,21 +631,49 @@ A failure from an external AI provider must not prevent the core attempt or revi
 
 ---
 
-## Phase 4 — Analytics & Production Hardening
+## Phase 4 — Analytics, Observability & Production Hardening
 
 **Status: Planned**
 
-- [ ] Advanced topic analytics
-- [ ] Weak-topic detection
-- [ ] Learning trends
-- [ ] Advanced dashboard
-- [ ] ArchUnit tenant-isolation rules
-- [ ] Testcontainers integration suite
-- [ ] Performance testing
-- [ ] Observability
-- [ ] Data export
-- [ ] Production deployment
-- [ ] CI/CD pipeline
+### Analytics & UX
+- [ ] Advanced topic analytics & weak-topic detection
+- [ ] Learning trends & review history (`/analytics`)
+- [ ] Data export (CSV/JSON study & attempt history)
+- [ ] Frontend performance: route lazy-loading (`loadComponent`), bundle budgeting, and `@angular/cdk/scrolling` virtual scroll for large catalogs
+
+### Testing & Architecture Rigor
+- [ ] ArchUnit rules (vertical slice isolation + tenant-isolation enforcement on user-owned repositories)
+- [ ] Testcontainers PostgreSQL integration suite (API + Flyway + repository tests)
+- [ ] Frontend E2E critical-path tests (Playwright: auth → log attempt → flashcard review)
+
+### Observability & CI/CD
+- [ ] Structured JSON logging with `traceId` / `userId` MDC correlation
+- [ ] OpenTelemetry tracing + Micrometer / Prometheus + Grafana dashboards (p50/p95/p99 latency, error rates)
+- [ ] Automated CI/CD pipeline (build, unit/integration tests, ArchUnit, Docker image) & production deployment
+
+---
+
+## Phase 5 — High-Scale Systems, Concurrency & Distributed Patterns
+
+**Status: Planned**
+
+Designed to master the distributed-systems, database-internals, and performance-engineering skills expected at top product companies:
+
+### Caching & Rate Limiting (Redis)
+- [ ] Redis cache-aside for dashboard summaries & problem catalog with explicit TTL + event-driven invalidation on new attempts/reviews
+- [ ] Cache stampede protection (single-flight / lock or probabilistic early expiration)
+- [ ] Distributed rate limiting (Redis sliding window / token bucket) per user & IP on auth and AI endpoints
+
+### Database Internals & Concurrency Safety
+- [ ] Keyset (cursor-based) pagination for high-volume attempt/activity timelines (replacing deep `OFFSET` scans)
+- [ ] Query tuning with PostgreSQL `EXPLAIN ANALYZE`, composite/partial indexes, and HikariCP pool sizing
+- [ ] Optimistic locking (`@Version`) on `ReviewSchedule` to prevent lost updates on concurrent review submissions
+- [ ] `Idempotency-Key` support on mutating endpoints (`POST /attempts`, `POST /reviews`)
+
+### Async Processing & Resilience
+- [ ] Transactional Outbox pattern + Kafka / Redis Streams consumer for async AI code evaluations and email notifications
+- [ ] Dead-Letter Queue (DLQ) + idempotent consumer handling with exponential backoff & jitter
+- [ ] Load & stress testing with **k6** (benchmarking p95/p99 latency and throughput before/after Redis caching & indexing)
 
 ---
 
