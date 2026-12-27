@@ -1,0 +1,171 @@
+import { Component, OnInit, signal, Signal } from '@angular/core';
+import { ProblemService } from '../../../services/problem.service';
+import { DIFFICULTY, ProblemsResponsePage, ProblemFilter, CreateOrUpdateProblem } from '../../../models/problem-model';
+import { SpinnerComponent } from '../../../../../shared/components/spinner/spinner.component';
+import { LoginResponse } from '../../../../auth/models/login.modals';
+import { DatePipe, TitleCasePipe } from '@angular/common';
+import { AuthService } from '../../../../auth/services/auth.service';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToastService } from '../../../../../core/services/toast.service';
+import { LogAttemptModal } from '../../../../attempts/components/log-attempt-modal/log-attempt-modal';
+
+@Component({
+  selector: 'pt-problem-list-page',
+  imports: [SpinnerComponent, DatePipe, TitleCasePipe, ReactiveFormsModule, LogAttemptModal],
+  templateUrl: './problem-list-page.html',
+  styleUrl: './problem-list-page.css',
+})
+export class ProblemListPage implements OnInit {
+  problemResponsePage = signal<ProblemsResponsePage | null>(null);
+
+  isLoading = signal<boolean>(true);
+  error = signal<string | null>(null);
+  isAddModalOpen = signal(false);
+  isSubmitting = signal(false);
+  addProblemError = signal<string | null>(null);
+  selectedProblemForAttempt = signal<{ id: number; title: string } | null>(null);
+
+  difficulties = Object.values(DIFFICULTY);
+
+  addProblemForm: FormGroup;
+
+  // Default filters
+  currentFilter: ProblemFilter = {
+    page: 0,
+    size: 10,
+    sortBy: 'createdAt',
+    sortDirection: 'DESC',
+  };
+
+  // Expose the currentUser signal directly from AuthService
+  currentUser: Signal<LoginResponse | null>;
+
+  constructor(
+    private problemService: ProblemService,
+    private authService: AuthService,
+    private fb: FormBuilder,
+    private toastService: ToastService
+  ) {
+    this.currentUser = this.authService.currentUser;
+    this.addProblemForm = this.fb.group({
+      title: ['', [Validators.required, Validators.maxLength(255)]],
+      topic: ['', [Validators.required, Validators.maxLength(100)]],
+      difficulty: [DIFFICULTY.EASY, [Validators.required]],
+      externalLink: ['', [Validators.required, Validators.maxLength(512)]],
+      source: ['', [Validators.maxLength(50)]],
+      externalProblemId: ['', [Validators.maxLength(100)]],
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadProblems();
+  }
+
+  loadProblems(): void {
+    this.isLoading.set(true);
+    this.error.set(null);
+
+    this.problemService.getProblems(this.currentFilter).subscribe({
+      next: (response) => {
+        this.problemResponsePage.set(response);
+        this.isLoading.set(false);
+      },
+      error: (error) => {
+        console.error('Failed to load problems:', error);
+        this.error.set('Failed to load problems. Please try again later.');
+        this.isLoading.set(false);
+      },
+    });
+  }
+
+  onPageChange(newPage: number): void {
+    if (newPage < 0 || newPage >= (this.problemResponsePage()?.totalPages || 0)) {
+      return;
+    }
+    this.currentFilter.page = newPage;
+    this.loadProblems();
+  }
+
+  getDifficultyClass(difficulty: string): string {
+    switch (difficulty.toUpperCase()) {
+      case 'EASY':
+        return 'easy';
+      case 'MEDIUM':
+        return 'medium';
+      case 'HARD':
+        return 'hard';
+      default:
+        return 'easy';
+    }
+  }
+
+  toggleSort(column: string): void {
+    if (this.currentFilter.sortBy === column) {
+      this.currentFilter.sortDirection =
+        this.currentFilter.sortDirection === 'ASC' ? 'DESC' : 'ASC';
+    } else {
+      this.currentFilter.sortBy = column;
+      this.currentFilter.sortDirection = 'ASC';
+    }
+    this.currentFilter.page = 0;
+    this.loadProblems();
+  }
+
+  openAddModal(): void {
+    this.addProblemForm.reset({
+      title: '',
+      topic: '',
+      difficulty: DIFFICULTY.EASY,
+      externalLink: '',
+      source: '',
+      externalProblemId: '',
+    });
+    this.addProblemError.set(null);
+    this.isAddModalOpen.set(true);
+  }
+
+  closeAddModal(): void {
+    this.isAddModalOpen.set(false);
+    this.addProblemError.set(null);
+  }
+
+  onAddProblemSubmit(): void {
+    if (this.addProblemForm.invalid) {
+      this.addProblemForm.markAllAsTouched();
+      return;
+    }
+
+    this.isSubmitting.set(true);
+    this.addProblemError.set(null);
+
+    const formValue = this.addProblemForm.getRawValue() as CreateOrUpdateProblem;
+
+    this.problemService.createProblem(formValue).subscribe({
+      next: () => {
+        this.isSubmitting.set(false);
+        this.toastService.success('Problem added successfully!');
+        this.closeAddModal();
+        this.loadProblems();
+      },
+      error: (err) => {
+        console.error('Failed to create problem:', err);
+        this.isSubmitting.set(false);
+        this.addProblemError.set(
+          err?.error?.message || err?.error || 'Failed to add problem. Please try again.'
+        );
+      },
+    });
+  }
+
+  openAttemptModal(id: number, title: string): void {
+    this.selectedProblemForAttempt.set({ id, title });
+  }
+
+  closeAttemptModal(): void {
+    this.selectedProblemForAttempt.set(null);
+  }
+
+  onAttemptSaved(): void {
+    this.closeAttemptModal();
+  }
+}

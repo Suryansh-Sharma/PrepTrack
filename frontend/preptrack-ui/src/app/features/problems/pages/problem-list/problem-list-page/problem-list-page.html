@@ -1,0 +1,474 @@
+<div class="p-8">
+  <div class="flex justify-between items-center mb-6 border-b pb-4 border-muted">
+    <h1 class="text-3xl font-bold">Problems Directory</h1>
+    <button class="btn btn-primary" (click)="openAddModal()">Add Problem</button>
+  </div>
+
+  <!-- Add Problem Modal -->
+  @if (isAddModalOpen()) {
+    <div
+      class="modal-backdrop"
+      (click)="closeAddModal()"
+      style="
+        position: fixed;
+        inset: 0;
+        background-color: rgba(9, 13, 22, 0.75);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      "
+    >
+      <!-- Modal Card -->
+      <div
+        class="card"
+        (click)="$event.stopPropagation()"
+        style="
+          width: 100%;
+          max-width: 560px;
+          padding: 0;
+          overflow: hidden;
+          box-shadow: var(--shadow-lg);
+          border: 1px solid var(--border-active);
+          background-color: var(--bg-surface);
+        "
+      >
+        <!-- Modal Header -->
+        <div
+          style="
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-muted);
+            background-color: var(--bg-card);
+          "
+        >
+          <h2 style="font-size: 1.125rem; font-weight: 700; margin: 0; color: var(--text-primary)">
+            Add New Problem
+          </h2>
+          <button
+            type="button"
+            (click)="closeAddModal()"
+            class="btn btn-ghost"
+            style="padding: 0.25rem 0.5rem; font-size: 1.25rem; line-height: 1; color: var(--text-secondary)"
+            aria-label="Close"
+          >
+            &times;
+          </button>
+        </div>
+
+        <!-- Form Body -->
+        <form [formGroup]="addProblemForm" (ngSubmit)="onAddProblemSubmit()" style="padding: 1.5rem">
+          @if (addProblemError()) {
+            <div
+              style="
+                background: var(--bg-danger-dim);
+                color: var(--color-danger);
+                border: 1px solid var(--border-danger-dim);
+                border-radius: 8px;
+                padding: 0.75rem 1rem;
+                margin-bottom: 1.25rem;
+                font-size: 0.875rem;
+              "
+            >
+              {{ addProblemError() }}
+            </div>
+          }
+
+          <!-- Title Field -->
+          <div class="form-group">
+            <label class="form-label" for="problem-title">
+              Title <span style="color: var(--color-danger)">*</span>
+            </label>
+            <input
+              id="problem-title"
+              type="text"
+              class="form-control"
+              formControlName="title"
+              placeholder="e.g. Two Sum"
+              [class.input-error]="
+                addProblemForm.get('title')?.invalid &&
+                (addProblemForm.get('title')?.dirty || addProblemForm.get('title')?.touched)
+              "
+            />
+            @if (
+              addProblemForm.get('title')?.invalid &&
+              (addProblemForm.get('title')?.dirty || addProblemForm.get('title')?.touched)
+            ) {
+              <div class="field-error">
+                <span>Title is required (max 255 characters).</span>
+              </div>
+            }
+          </div>
+
+          <!-- Topic & Difficulty Row -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem">
+            <!-- Topic Field -->
+            <div class="form-group">
+              <label class="form-label" for="problem-topic">
+                Topic <span style="color: var(--color-danger)">*</span>
+              </label>
+              <input
+                id="problem-topic"
+                type="text"
+                class="form-control"
+                formControlName="topic"
+                list="topics-list"
+                placeholder="e.g. Arrays"
+                [class.input-error]="
+                  addProblemForm.get('topic')?.invalid &&
+                  (addProblemForm.get('topic')?.dirty || addProblemForm.get('topic')?.touched)
+                "
+              />
+              <datalist id="topics-list">
+                <option value="Arrays"></option>
+                <option value="Strings"></option>
+                <option value="Two Pointers"></option>
+                <option value="Binary Search"></option>
+                <option value="Trees"></option>
+                <option value="Graphs"></option>
+                <option value="Dynamic Programming"></option>
+                <option value="Backtracking"></option>
+                <option value="Stack"></option>
+                <option value="Heap / Priority Queue"></option>
+              </datalist>
+              @if (
+                addProblemForm.get('topic')?.invalid &&
+                (addProblemForm.get('topic')?.dirty || addProblemForm.get('topic')?.touched)
+              ) {
+                <div class="field-error">
+                  <span>Topic is required.</span>
+                </div>
+              }
+            </div>
+
+            <!-- Difficulty Field -->
+            <div class="form-group">
+              <label class="form-label" for="problem-difficulty">
+                Difficulty <span style="color: var(--color-danger)">*</span>
+              </label>
+              <select
+                id="problem-difficulty"
+                class="form-control"
+                formControlName="difficulty"
+                style="cursor: pointer"
+              >
+                @for (diff of difficulties; track diff) {
+                  <option [value]="diff" style="background-color: var(--bg-surface); color: var(--text-primary)">
+                    {{ diff | titlecase }}
+                  </option>
+                }
+              </select>
+            </div>
+          </div>
+
+          <!-- External Link Field -->
+          <div class="form-group">
+            <label class="form-label" for="problem-link">
+              External Link (URL) <span style="color: var(--color-danger)">*</span>
+            </label>
+            <input
+              id="problem-link"
+              type="url"
+              class="form-control"
+              formControlName="externalLink"
+              placeholder="https://leetcode.com/problems/..."
+              [class.input-error]="
+                addProblemForm.get('externalLink')?.invalid &&
+                (addProblemForm.get('externalLink')?.dirty ||
+                  addProblemForm.get('externalLink')?.touched)
+              "
+            />
+            @if (
+              addProblemForm.get('externalLink')?.invalid &&
+              (addProblemForm.get('externalLink')?.dirty ||
+                addProblemForm.get('externalLink')?.touched)
+            ) {
+              <div class="field-error">
+                <span>Valid external link is required.</span>
+              </div>
+            }
+          </div>
+
+          <!-- Source & External ID Row -->
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem">
+            <!-- Source Field -->
+            <div class="form-group">
+              <label class="form-label" for="problem-source">Platform / Source</label>
+              <input
+                id="problem-source"
+                type="text"
+                class="form-control"
+                formControlName="source"
+                placeholder="e.g. LeetCode"
+              />
+            </div>
+
+            <!-- External Problem ID Field -->
+            <div class="form-group">
+              <label class="form-label" for="problem-ext-id">Problem ID</label>
+              <input
+                id="problem-ext-id"
+                type="text"
+                class="form-control"
+                formControlName="externalProblemId"
+                placeholder="e.g. 1"
+              />
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              justify-content: flex-end;
+              gap: 0.75rem;
+              margin-top: 1.5rem;
+              padding-top: 1rem;
+              border-top: 1px solid var(--border-muted);
+            "
+          >
+            <button
+              type="button"
+              (click)="closeAddModal()"
+              class="btn btn-secondary"
+              [disabled]="isSubmitting()"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              class="btn btn-primary"
+              [disabled]="isSubmitting()"
+            >
+              @if (isSubmitting()) {
+                <pt-spinner [size]="16" [thickness]="2"></pt-spinner>
+                <span>Saving...</span>
+              } @else {
+                <span>Save Problem</span>
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  @if (isLoading()) {
+    <div class="flex justify-center items-center min-h-[50vh]">
+      <pt-spinner [size]="40" [thickness]="4"></pt-spinner>
+    </div>
+  } @else if (error()) {
+    <div class="p-6 bg-danger-dim text-danger rounded-lg border border-danger-dim mb-6">
+      {{ error() }}
+    </div>
+  } @else if (problemResponsePage()) {
+    <div class="card overflow-hidden" style="padding: 0">
+      <div style="overflow-x: auto; width: 100%">
+        <table style="width: 100%; text-align: left; border-collapse: collapse; min-width: 600px">
+          <thead>
+            <tr
+              style="border-bottom: 1px solid var(--border-muted); background-color: var(--bg-card)"
+            >
+              <th
+                style="
+                  padding: 1rem;
+                  font-size: 0.875rem;
+                  font-weight: 600;
+                  color: var(--text-secondary);
+                "
+              >
+                Title
+              </th>
+              <th
+                style="
+                  padding: 1rem;
+                  font-size: 0.875rem;
+                  font-weight: 600;
+                  color: var(--text-secondary);
+                "
+              >
+                Topic
+              </th>
+              <th
+                (click)="toggleSort('difficulty')"
+                class="cursor-pointer select-none hover:text-white"
+                style="
+                  padding: 1rem;
+                  font-size: 0.875rem;
+                  font-weight: 600;
+                  color: var(--text-secondary);
+                "
+              >
+                <div class="inline-flex items-center gap-1.5">
+                  <span>Difficulty</span>
+                  <span class="text-xs">
+                    @if (currentFilter.sortBy === 'difficulty') {
+                      @if (currentFilter.sortDirection === 'ASC') {
+                        ▲
+                      } @else {
+                        ▼
+                      }
+                    } @else {
+                      <span class="opacity-30">↕</span>
+                    }
+                  </span>
+                </div>
+              </th>
+              <th
+                style="
+                  padding: 1rem;
+                  font-size: 0.875rem;
+                  font-weight: 600;
+                  color: var(--text-secondary);
+                "
+              >
+                Added On
+              </th>
+              <th
+                style="
+                  padding: 1rem;
+                  font-size: 0.875rem;
+                  font-weight: 600;
+                  color: var(--text-secondary);
+                  text-align: right;
+                "
+              >
+                Action
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (problem of problemResponsePage()?.content; track problem.id) {
+              <tr
+                style="
+                  border-bottom: 1px solid var(--border-muted);
+                  transition: background-color 0.2s;
+                "
+                class="hover:bg-hover"
+              >
+                <td style="padding: 1rem; font-weight: 500">
+                  <a
+                    [href]="problem.externalLink"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    style="
+                      color: var(--text-primary);
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 4px;
+                    "
+                  >
+                    {{ problem.title }}
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="14"
+                      height="14"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      style="color: var(--text-muted)"
+                    >
+                      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                      <polyline points="15 3 21 3 21 9"></polyline>
+                      <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                  </a>
+                </td>
+                <td style="padding: 1rem; color: var(--text-secondary); font-size: 0.875rem">
+                  {{ problem.topic | titlecase }}
+                </td>
+                <td style="padding: 1rem">
+                  <span class="badge-difficulty {{ getDifficultyClass(problem.difficulty) }}">
+                    {{ problem.difficulty }}
+                  </span>
+                </td>
+                <td style="padding: 1rem; color: var(--text-muted); font-size: 0.875rem">
+                  {{ problem.createdAt | date: 'mediumDate' }}
+                </td>
+                <td style="padding: 1rem; text-align: right">
+                  <div style="display: inline-flex; gap: 0.5rem; align-items: center">
+                    <button
+                      type="button"
+                      (click)="openAttemptModal(problem.id, problem.title)"
+                      class="btn btn-primary"
+                      style="padding: 0.375rem 0.75rem; font-size: 0.75rem"
+                    >
+                      Log Attempt
+                    </button>
+                    @if (currentUser()?.id === problem.createdBy.id) {
+                      <button class="btn btn-ghost" style="padding: 0.5rem; font-size: 0.75rem">
+                        Edit
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+            @if (problemResponsePage()?.content?.length === 0) {
+              <tr>
+                <td colspan="5" style="padding: 3rem; text-align: center; color: var(--text-muted)">
+                  No problems found.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Controls -->
+      <div
+        style="
+          padding: 1rem;
+          border-top: 1px solid var(--border-muted);
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background-color: var(--bg-card);
+        "
+      >
+        <div style="font-size: 0.875rem; color: var(--text-secondary)">
+          Showing Page {{ problemResponsePage()!.page + 1 }} of
+          {{ problemResponsePage()!.totalPages || 1 }} ({{ problemResponsePage()!.totalElements }}
+          total problems)
+        </div>
+        <div style="display: flex; gap: 0.5rem">
+          <button
+            class="btn btn-secondary"
+            [disabled]="problemResponsePage()!.first"
+            (click)="onPageChange(problemResponsePage()!.page - 1)"
+            style="padding: 0.5rem 1rem"
+          >
+            Previous
+          </button>
+          <button
+            class="btn btn-secondary"
+            [disabled]="problemResponsePage()!.last"
+            (click)="onPageChange(problemResponsePage()!.page + 1)"
+            style="padding: 0.5rem 1rem"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Log Attempt Modal -->
+  @if (selectedProblemForAttempt(); as selected) {
+    <pt-log-attempt-modal
+      [problemId]="selected.id"
+      [problemTitle]="selected.title"
+      (closed)="closeAttemptModal()"
+      (saved)="onAttemptSaved()"
+    />
+  }
+</div>
