@@ -119,12 +119,14 @@
     </div>
 
     <div class="text-center mt-6 text-sm" style="color: var(--text-secondary)">
-      <a
-        routerLink="/login"
-        class="font-semibold hover:underline"
+      <button
+        type="button"
+        (click)="returnToSignIn()"
+        class="font-semibold hover:underline cursor-pointer bg-transparent border-0 p-0"
         style="color: var(--color-primary)"
-        >Return to Sign In</a
       >
+        Return to Sign In
+      </button>
     </div>
   </div>
 </div>
