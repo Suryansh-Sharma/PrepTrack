@@ -48,6 +48,13 @@ export const routes: Routes = [
       { path: 'dashboard', component: DashboardPage },
       { path: 'change-password', component: ChangePassword },
       { path: 'problems', component: ProblemListPage },
+      {
+        path: 'problems/:id/attempts',
+        loadComponent: () =>
+          import('./features/attempts/pages/problem-attempts/problem-attempts').then(
+            (m) => m.ProblemAttempts,
+          ),
+      },
       { path: 'flashcards', component: Flashcards },
       {
         path: 'analytics',

@@ -4,6 +4,7 @@ import { DIFFICULTY, ProblemsResponsePage, ProblemFilter, CreateOrUpdateProblem 
 import { SpinnerComponent } from '../../../../../shared/components/spinner/spinner.component';
 import { LoginResponse } from '../../../../auth/models/login.modals';
 import { DatePipe, TitleCasePipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../../auth/services/auth.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastService } from '../../../../../core/services/toast.service';
@@ -11,7 +12,7 @@ import { LogAttemptModal } from '../../../../attempts/components/log-attempt-mod
 
 @Component({
   selector: 'pt-problem-list-page',
-  imports: [SpinnerComponent, DatePipe, TitleCasePipe, ReactiveFormsModule, LogAttemptModal],
+  imports: [SpinnerComponent, DatePipe, TitleCasePipe, ReactiveFormsModule, LogAttemptModal, RouterLink],
   templateUrl: './problem-list-page.html',
   styleUrl: './problem-list-page.css',
 })
