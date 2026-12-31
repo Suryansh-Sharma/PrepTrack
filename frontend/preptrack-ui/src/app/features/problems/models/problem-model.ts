@@ -14,6 +14,24 @@ export type ProblemResponse = {
   };
 };
 
+export interface UserProblemResponse {
+  problem: ProblemResponse;
+  isArchived: boolean;
+  personalNotes: string | null;
+  createdAt: string;
+}
+
+export interface AddToUserRequest {
+  problemId: number;
+  personalNotes?: string;
+}
+
+export interface UpdateUserProblemRequest {
+  problemId: number;
+  isArchived: boolean;
+  note: string;
+}
+
 export enum DIFFICULTY {
   EASY = 'EASY',
   MEDIUM = 'MEDIUM',

@@ -1,0 +1,136 @@
+<div class="p-8 max-w-6xl mx-auto space-y-6">
+  <!-- Header -->
+  <div
+    class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-muted pb-4"
+  >
+    <div>
+      <h1 class="text-3xl font-bold" style="color: var(--text-primary)">My Problems</h1>
+      <p class="text-sm mt-1" style="color: var(--text-secondary)">
+        Your personal study list, notes, and archived problems.
+      </p>
+    </div>
+
+    <div>
+      <button
+        (click)="toggleArchivedFilter()"
+        type="button"
+        [attr.aria-checked]="showArchived()"
+        role="switch"
+        [class]="showArchived() ? 'btn btn-primary' : 'btn btn-ghost'"
+      >
+        {{ showArchived() ? 'Hide Archived' : 'Show Archived' }}
+      </button>
+    </div>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex justify-center items-center min-h-[40vh]">
+      <pt-spinner [size]="40" [thickness]="4"></pt-spinner>
+    </div>
+  } @else if (error()) {
+    <div
+      class="p-4 rounded-xl flex items-center justify-between"
+      style="
+        background: var(--bg-danger-dim);
+        color: var(--color-danger);
+        border: 1px solid var(--border-danger-dim);
+      "
+    >
+      <p class="text-sm">{{ error() }}</p>
+      <button
+        type="button"
+        (click)="loadUserProblems()"
+        class="btn btn-primary"
+        style="font-size: 0.75rem"
+      >
+        Retry
+      </button>
+    </div>
+  } @else if (visibleProblems().length === 0) {
+    <div class="card p-8 text-center space-y-3">
+      <p class="text-base font-semibold" style="color: var(--text-primary)">
+        No saved problems yet
+      </p>
+      <p class="text-sm" style="color: var(--text-secondary)">
+        Bookmark problems from the catalog to build your personal study list.
+      </p>
+      <a routerLink="/problems" class="btn btn-primary inline-block">Browse Problems</a>
+    </div>
+  } @else {
+    <div class="space-y-4">
+      @for (item of visibleProblems(); track item.problem.id) {
+        <div class="card p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <!-- Left: Title & Metadata -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                [href]="item.problem.externalLink"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-base font-semibold hover:underline"
+                style="color: var(--text-primary)"
+              >
+                {{ item.problem.title }}
+              </a>
+              <span
+                class="text-xs px-2 py-0.5 rounded"
+                style="background: var(--bg-space); color: var(--text-secondary)"
+              >
+                {{ item.problem.topic | titlecase }}
+              </span>
+              <span class="badge-difficulty {{ item.problem.difficulty.toLowerCase() }}">
+                {{ item.problem.difficulty }}
+              </span>
+              @if (item.isArchived) {
+                <span
+                  class="text-xs px-2 py-0.5 rounded font-medium"
+                  style="background: var(--bg-warning-dim); color: var(--color-warning)"
+                >
+                  Archived
+                </span>
+              }
+              <span class="text-xs" style="color: var(--text-muted)">
+                Added {{ item.createdAt | date: 'mediumDate' }}
+              </span>
+            </div>
+
+            <!-- Right: Actions -->
+            <div class="flex items-center gap-2 shrink-0">
+              <a
+                [routerLink]="['/problems', item.problem.id, 'attempts']"
+                class="btn btn-ghost text-xs"
+                style="padding: 0.375rem 0.75rem"
+              >
+                History
+              </a>
+              <button
+                type="button"
+                (click)="toggleArchive(item)"
+                [disabled]="updatingId() === item.problem.id"
+                class="btn btn-ghost text-xs"
+                style="padding: 0.375rem 0.75rem"
+              >
+                {{ item.isArchived ? 'Unarchive' : 'Archive' }}
+              </button>
+              <button
+                type="button"
+                (click)="removeProblem(item.problem.id)"
+                [disabled]="updatingId() === item.problem.id"
+                class="btn btn-ghost text-xs"
+                style="padding: 0.375rem 0.75rem; color: var(--color-danger)"
+              >
+                Remove
+              </button>
+            </div>
+          </div>
+
+          @if (item.personalNotes) {
+            <p class="text-sm whitespace-pre-wrap" style="color: var(--text-secondary)">
+              {{ item.personalNotes }}
+            </p>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

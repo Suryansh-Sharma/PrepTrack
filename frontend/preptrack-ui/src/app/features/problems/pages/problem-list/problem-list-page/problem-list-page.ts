@@ -9,6 +9,7 @@ import { AuthService } from '../../../../auth/services/auth.service';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ToastService } from '../../../../../core/services/toast.service';
 import { LogAttemptModal } from '../../../../attempts/components/log-attempt-modal/log-attempt-modal';
+import { UserProblemService } from '../../../services/user-problem.service';
 
 @Component({
   selector: 'pt-problem-list-page',
@@ -25,6 +26,8 @@ export class ProblemListPage implements OnInit {
   isSubmitting = signal(false);
   addProblemError = signal<string | null>(null);
   selectedProblemForAttempt = signal<{ id: number; title: string } | null>(null);
+  savingProblemId = signal<number | null>(null);
+  savedProblemIds = signal<Set<number>>(new Set());
 
   difficulties = Object.values(DIFFICULTY);
 
@@ -45,7 +48,8 @@ export class ProblemListPage implements OnInit {
     private problemService: ProblemService,
     private authService: AuthService,
     private fb: FormBuilder,
-    private toastService: ToastService
+    private toastService: ToastService,
+    private userProblemService: UserProblemService
   ) {
     this.currentUser = this.authService.currentUser;
     this.addProblemForm = this.fb.group({
@@ -168,5 +172,25 @@ export class ProblemListPage implements OnInit {
 
   onAttemptSaved(): void {
     this.closeAttemptModal();
+  }
+
+  saveToMyProblems(problemId: number): void {
+    if (this.savingProblemId() !== null || this.savedProblemIds().has(problemId)) {
+      return;
+    }
+
+    this.savingProblemId.set(problemId);
+    this.userProblemService.addToUser({ problemId }).subscribe({
+      next: () => {
+        this.savingProblemId.set(null);
+        this.savedProblemIds.update((set) => new Set(set).add(problemId));
+        this.toastService.success('Saved to My Problems');
+      },
+      error: (err) => {
+        this.savingProblemId.set(null);
+        const msg = err?.error?.message || err?.error || 'Could not save problem';
+        this.toastService.error(typeof msg === 'string' ? msg : 'Could not save problem');
+      },
+    });
   }
 }
