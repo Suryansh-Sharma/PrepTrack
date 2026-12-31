@@ -26,6 +26,8 @@ export class MyProblems implements OnInit {
   isLoading = signal<boolean>(true);
   updatingId = signal<number | null>(null);
   pendingRemove = signal<UserProblemResponse | null>(null);
+  editingNoteId = signal<number | null>(null);
+  editingNoteText = signal<string>('');
   error = signal<string | null>(null);
 
   visibleProblems = computed(() =>
@@ -84,6 +86,52 @@ export class MyProblems implements OnInit {
           this.toastService.success(nextArchived ? 'Problem archived' : 'Problem unarchived');
         },
         error: () => this.toastService.error('Failed to update problem'),
+      });
+  }
+
+  startEditNote(item: UserProblemResponse): void {
+    this.editingNoteId.set(item.problem.id);
+    this.editingNoteText.set(item.personalNotes ?? '');
+  }
+
+  cancelEditNote(): void {
+    this.editingNoteId.set(null);
+    this.editingNoteText.set('');
+  }
+
+  onNoteInput(event: Event): void {
+    const target = event.target as HTMLTextAreaElement;
+    this.editingNoteText.set(target.value);
+  }
+
+  saveNote(item: UserProblemResponse): void {
+    if (this.updatingId() !== null) {
+      return;
+    }
+
+    const problemId = item.problem.id;
+    const note = this.editingNoteText();
+    this.updatingId.set(problemId);
+
+    this.userProblemService
+      .updateUserProblem({
+        problemId,
+        isArchived: item.isArchived,
+        note,
+      })
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.updatingId.set(null)),
+      )
+      .subscribe({
+        next: () => {
+          this.problems.update((list) =>
+            list.map((p) => (p.problem.id === problemId ? { ...p, personalNotes: note } : p)),
+          );
+          this.cancelEditNote();
+          this.toastService.success('Note saved');
+        },
+        error: () => this.toastService.error('Failed to save note'),
       });
   }
 

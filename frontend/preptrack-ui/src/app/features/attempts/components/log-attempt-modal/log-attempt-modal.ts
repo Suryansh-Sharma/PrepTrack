@@ -1,9 +1,14 @@
-import { Component, DestroyRef, inject, input, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { finalize } from 'rxjs';
 import { ToastService } from '../../../../core/services/toast.service';
-import { AttemptResult, CreateAttemptRequest } from '../../models/attempt.model';
+import {
+  AttemptResponse,
+  AttemptResult,
+  CreateAttemptRequest,
+  UpdateAttemptRequest,
+} from '../../models/attempt.model';
 import { AttemptService } from '../../services/attempt.service';
 import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
 
@@ -13,7 +18,7 @@ import { ErrorAlertComponent } from '../../../../shared/components/error-alert/e
   templateUrl: './log-attempt-modal.html',
   styleUrl: './log-attempt-modal.css',
 })
-export class LogAttemptModal {
+export class LogAttemptModal implements OnInit {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly attemptService = inject(AttemptService);
   private readonly toastService = inject(ToastService);
@@ -21,9 +26,11 @@ export class LogAttemptModal {
 
   problemId = input.required<number>();
   problemTitle = input<string>('');
+  attempt = input<AttemptResponse | null>(null);
   closed = output<void>();
   saved = output<void>();
 
+  isEditMode = computed(() => this.attempt() !== null);
   isSubmitting = signal<boolean>(false);
   apiError = signal<string | null>(null);
 
@@ -37,6 +44,23 @@ export class LogAttemptModal {
     solutionCode: ['', [Validators.maxLength(10000)]],
   });
 
+  ngOnInit(): void {
+    const existing = this.attempt();
+    if (!existing) {
+      return;
+    }
+
+    this.attemptForm.patchValue({
+      result: existing.result,
+      timeTakenMinutes: existing.timeTakenMinutes,
+      confidence: existing.confidence,
+      assistanceLevel: existing.assistanceLevel,
+      language: existing.language,
+      approachNotes: existing.approachNotes ?? '',
+      solutionCode: existing.solutionCode ?? '',
+    });
+  }
+
   onSubmit() {
     if (this.attemptForm.invalid || this.isSubmitting()) {
       this.attemptForm.markAllAsTouched();
@@ -44,6 +68,32 @@ export class LogAttemptModal {
     }
     this.isSubmitting.set(true);
     this.apiError.set(null);
+
+    const existing = this.attempt();
+    if (existing) {
+      const updatePayload: UpdateAttemptRequest = {
+        ...this.attemptForm.getRawValue(),
+        attemptId: existing.id,
+        attemptedOn: existing.attemptedOn,
+      };
+
+      this.attemptService
+        .updateAttempt(updatePayload)
+        .pipe(
+          takeUntilDestroyed(this.destroyRef),
+          finalize(() => this.isSubmitting.set(false)),
+        )
+        .subscribe({
+          next: () => {
+            this.toastService.success('Attempt updated!');
+            this.saved.emit();
+          },
+          error: (err) => {
+            this.apiError.set(err.error?.message || 'Failed to update attempt');
+          },
+        });
+      return;
+    }
 
     const payload: CreateAttemptRequest = {
       ...this.attemptForm.getRawValue(),

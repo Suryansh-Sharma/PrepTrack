@@ -48,7 +48,7 @@
           "
         >
           <h2 style="font-size: 1.125rem; font-weight: 700; margin: 0; color: var(--text-primary)">
-            Add New Problem
+            {{ editingProblemId() !== null ? 'Edit Problem' : 'Add New Problem' }}
           </h2>
           <button
             type="button"
@@ -240,7 +240,7 @@
                 <pt-spinner [size]="16" [thickness]="2"></pt-spinner>
                 <span>Saving...</span>
               } @else {
-                <span>Save Problem</span>
+                <span>{{ editingProblemId() !== null ? 'Update Problem' : 'Save Problem' }}</span>
               }
             </button>
           </div>
@@ -415,7 +415,12 @@
                       Log Attempt
                     </button>
                     @if (currentUser()?.id === problem.createdBy.id) {
-                      <button class="btn btn-ghost" style="padding: 0.5rem; font-size: 0.75rem">
+                      <button
+                        type="button"
+                        (click)="openEditModal(problem)"
+                        class="btn btn-ghost"
+                        style="padding: 0.5rem; font-size: 0.75rem"
+                      >
                         Edit
                       </button>
                     }

@@ -28,6 +28,7 @@ export class ProblemAttempts implements OnInit {
   deletingId = signal<number | null>(null);
   pendingDeleteId = signal<number | null>(null);
   isLogModalOpen = signal<boolean>(false);
+  editingAttempt = signal<AttemptResponse | null>(null);
   error = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -93,8 +94,18 @@ export class ProblemAttempts implements OnInit {
       });
   }
 
-  onAttemptSaved(): void {
+  openEditModal(attempt: AttemptResponse): void {
+    this.editingAttempt.set(attempt);
+    this.isLogModalOpen.set(true);
+  }
+
+  closeAttemptModal(): void {
     this.isLogModalOpen.set(false);
+    this.editingAttempt.set(null);
+  }
+
+  onAttemptSaved(): void {
+    this.closeAttemptModal();
     this.loadAttempts();
   }
 }
