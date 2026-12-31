@@ -56,10 +56,14 @@ function handle401Error(request: HttpRequest<any>, next: HttpHandlerFn, authServ
           // Retry the original request with the new access token
           return next(addTokenHeader(request, tokenInfo.accessToken));
         }),
-        catchError((err) => {
+        catchError((err: HttpErrorResponse) => {
           isRefreshing = false;
-          authService.logout();
-          router.navigate(['/login']);
+          // Only logout if the refresh token is explicitly rejected (400, 401, 403)
+          // Do NOT logout if the server is down (status 0, 502, 504, etc.)
+          if (err.status === 400 || err.status === 401 || err.status === 403) {
+            authService.logout();
+            router.navigate(['/login']);
+          }
           return throwError(() => err);
         })
       );

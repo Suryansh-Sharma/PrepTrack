@@ -1,6 +1,6 @@
 import { Component, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
 import { ToastService } from '../../../../core/services/toast.service';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.component';
@@ -8,7 +8,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
 @Component({
   selector: 'pt-pending-verification',
-  imports: [ReactiveFormsModule, RouterLink, SpinnerComponent],
+  imports: [ReactiveFormsModule, SpinnerComponent],
   templateUrl: './pending-verification.html',
 })
 export class PendingVerification {
@@ -20,6 +20,7 @@ export class PendingVerification {
     private fb: FormBuilder,
     private authService: AuthService,
     private toastService: ToastService,
+    private router: Router,
   ) {
     const navigation = window.history.state;
     const email = navigation?.email || '';
@@ -64,5 +65,10 @@ export class PendingVerification {
         this.apiError.set(backendMessage);
       },
     });
+  }
+
+  returnToSignIn(): void {
+    this.authService.logout();
+    this.router.navigate(['/login']);
   }
 }

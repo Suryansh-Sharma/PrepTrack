@@ -1,27 +1,234 @@
-<div class="p-8">
-  <h1 class="text-3xl font-bold">Dashboard</h1>
-  <div class="flex justify-between items-center mb-6 border-b pb-4">
-    <!-- Mock Dashboard Cards from previous testing -->
-    <div class="card-grid">
-      <div class="card card-hoverable">
-        <div class="card-header">
-          <div class="card-title">Daily Goal</div>
-        </div>
-        <div class="card-body">
-          <p>You have 20 reviews pending for today.</p>
-        </div>
-        <div class="card-footer">
-          <button class="btn btn-primary">Review Now</button>
-        </div>
-      </div>
+<div class="p-8 max-w-7xl mx-auto space-y-6">
+  <!-- Header -->
+  <div
+    class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-muted pb-4"
+  >
+    <div>
+      <h1 class="text-3xl font-bold" style="color: var(--text-primary)">Dashboard</h1>
+      <p class="text-sm mt-1" style="color: var(--text-secondary)">
+        Your DSA practice, spaced repetition, and progress overview.
+      </p>
+    </div>
 
-      <div class="metric-card">
-        <div class="metric-icon-container">🔥</div>
-        <div class="metric-details">
-          <div class="metric-value">12</div>
-          <div class="metric-label">Day Streak</div>
-        </div>
-      </div>
+    <div class="flex items-center gap-2">
+      @for (
+        p of [
+          { key: 'SEVEN_DAYS', label: '7D' },
+          { key: 'THIRTY_DAYS', label: '30D' },
+          { key: 'NINETY_DAYS', label: '90D' },
+          { key: 'ONE_YEAR', label: '1Y' },
+        ];
+        track p.key
+      ) {
+        <button
+          type="button"
+          (click)="onPeriodChange($any(p.key))"
+          [class]="selectedPeriod() === p.key ? 'btn btn-primary' : 'btn btn-ghost'"
+          style="padding: 0.375rem 0.75rem; font-size: 0.75rem"
+        >
+          {{ p.label }}
+        </button>
+      }
     </div>
   </div>
+
+  <!-- Loading & Error -->
+  @if (isLoading()) {
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse">
+      @for (i of [1, 2, 3, 4]; track i) {
+        <div
+          class="h-28 rounded-xl"
+          style="background-color: var(--bg-card); border: 1px solid var(--border-muted)"
+        ></div>
+      }
+    </div>
+  } @else if (error()) {
+    <pt-error-alert
+      [message]="error()!"
+      [showRetry]="true"
+      (retry)="loadDashboard()"
+    />
+  } @else if (dashboard(); as d) {
+    <!-- Periodic Progress Section -->
+    <div class="grid grid-cols-3 gap-4 mt-3">
+      <div>
+        <p class="text-2xl font-bold" style="color: var(--color-success)">
+          {{ periodTotals().solved }}
+        </p>
+        <p class="mt-1 text-xs" style="color: var(--text-secondary)">Solved</p>
+      </div>
+      <div>
+        <p class="text-2xl font-bold" style="color: var(--text-primary)">
+          {{ periodTotals().attempts }}
+        </p>
+        <p class="mt-1 text-xs" style="color: var(--text-secondary)">Attempts</p>
+      </div>
+      <div>
+        <p class="text-2xl font-bold" style="color: var(--color-primary)">
+          {{ periodTotals().reviews }}
+        </p>
+        <p class="mt-1 text-xs" style="color: var(--text-secondary)">Reviews</p>
+      </div>
+    </div>
+    <!-- Overview & Today Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="card p-5">
+        <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-muted)">
+          Problems Solved
+        </p>
+        <p class="mt-2 text-3xl font-bold" style="color: var(--text-primary)">
+          {{ d.overview.solvedProblems }}
+          <span class="text-sm font-normal" style="color: var(--text-muted)">
+            / {{ d.overview.totalProblems }}
+          </span>
+        </p>
+        <p class="mt-1 text-xs" style="color: var(--text-secondary)">
+          {{ d.overview.attemptedProblems }} attempted
+        </p>
+      </div>
+
+      <div class="card p-5">
+        <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-muted)">
+          Current Streak
+        </p>
+        <p class="mt-2 text-3xl font-bold" style="color: var(--color-warning)">
+          {{ d.overview.currentStreak }}
+          <span class="text-sm font-normal" style="color: var(--text-muted)">days</span>
+        </p>
+        <p class="mt-1 text-xs" style="color: var(--text-secondary)">
+          {{ d.overview.totalAttempts }} total attempts
+        </p>
+      </div>
+
+      <div class="card p-5">
+        <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-muted)">
+          Reviews Due Today
+        </p>
+        <p class="mt-2 text-3xl font-bold" style="color: var(--color-primary)">
+          {{ d.today.reviewsDue }}
+        </p>
+        <p class="mt-1 text-xs" style="color: var(--text-secondary)">
+          {{ d.today.reviewsCompleted }} completed today
+        </p>
+      </div>
+
+      <div class="card p-5">
+        <p class="text-xs font-medium uppercase tracking-wider" style="color: var(--text-muted)">
+          Solved Today
+        </p>
+        <p class="mt-2 text-3xl font-bold" style="color: var(--color-success)">
+          {{ d.today.problemsSolved }}
+        </p>
+        <p class="mt-1 text-xs" style="color: var(--text-secondary)">Keep the momentum going</p>
+      </div>
+    </div>
+
+    <!-- Main Grid: Topics & Weakest Topics -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Topic Progress -->
+      <div class="lg:col-span-2 card p-5">
+        <h2 class="text-base font-semibold mb-4" style="color: var(--text-primary)">
+          Topic Breakdown
+        </h2>
+        @if (topics()?.topics?.length) {
+          <div class="space-y-3">
+            @for (t of topics()!.topics; track t.topic) {
+              <div>
+                <div class="flex justify-between text-sm mb-1">
+                  <span class="font-medium" style="color: var(--text-primary)">{{ t.topic }}</span>
+                  <span style="color: var(--text-secondary)">
+                    {{ t.solved }}/{{ t.total }} solved ({{ t.accuracy | number: '1.0-1' }}%)
+                  </span>
+                </div>
+                <div
+                  class="w-full h-2 rounded-full overflow-hidden"
+                  style="background-color: var(--bg-space)"
+                >
+                  <div
+                    class="h-full rounded-full transition-all"
+                    style="background-color: var(--color-primary)"
+                    [style.width.%]="t.total > 0 ? (t.solved / t.total) * 100 : 0"
+                  ></div>
+                </div>
+              </div>
+            }
+          </div>
+        } @else {
+          <p class="text-sm" style="color: var(--text-secondary)">
+            No topic data yet. Start solving problems!
+          </p>
+        }
+      </div>
+
+      <!-- Weakest Topics -->
+      <div class="card p-5">
+        <h2 class="text-base font-semibold mb-4" style="color: var(--text-primary)">
+          Weakest Topics
+        </h2>
+        @if (d.weakestTopics.length) {
+          <ul class="divide-y" style="border-color: var(--border-muted)">
+            @for (w of d.weakestTopics; track w.topic) {
+              <li class="py-2.5 flex items-center justify-between">
+                <span class="text-sm font-medium" style="color: var(--text-primary)">
+                  {{ w.topic }}
+                </span>
+                <span
+                  class="text-xs px-2 py-0.5 rounded-full font-medium"
+                  style="
+                    background: var(--bg-warning-dim);
+                    color: var(--color-warning);
+                    border: 1px solid var(--border-warning-dim);
+                  "
+                >
+                  Ease {{ w.averageEase | number: '1.2-2' }}
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="text-sm" style="color: var(--text-secondary)">
+            Complete some reviews to see weak areas.
+          </p>
+        }
+      </div>
+    </div>
+
+    <!-- Activity Timeline -->
+    <div class="card p-5">
+      <h2 class="text-base font-semibold mb-4" style="color: var(--text-primary)">
+        Recent Activity
+      </h2>
+      @if (activity()?.content?.length) {
+        <ul class="divide-y" style="border-color: var(--border-muted)">
+          @for (item of activity()!.content; track item.occurredAt + item.problemId) {
+            <li class="py-3 flex items-center justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <span
+                  class="px-2 py-0.5 text-xs font-semibold rounded"
+                  [style]="
+                    item.type === 'REVIEW'
+                      ? 'background: var(--color-primary-glow); color: var(--color-primary)'
+                      : 'background: var(--color-accent-glow); color: var(--color-accent)'
+                  "
+                >
+                  {{ item.type }}
+                </span>
+                <span class="text-sm font-medium" style="color: var(--text-primary)">
+                  {{ item.problemTitle }}
+                </span>
+              </div>
+              <div class="flex items-center gap-3 text-xs" style="color: var(--text-secondary)">
+                <span class="font-medium" style="color: var(--text-primary)">
+                  {{ item.rating || item.result }}
+                </span>
+                <span>{{ item.occurredAt | date: 'short' }}</span>
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="text-sm" style="color: var(--text-secondary)">No recent activity yet.</p>
+      }
+    </div>
+  }
 </div>

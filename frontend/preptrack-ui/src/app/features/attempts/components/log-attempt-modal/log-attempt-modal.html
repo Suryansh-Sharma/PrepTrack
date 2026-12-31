@@ -1,0 +1,152 @@
+<div
+  class="modal-backdrop"
+  (click)="onClose()"
+  style="
+    position: fixed;
+    inset: 0;
+    background-color: rgba(9, 13, 22, 0.75);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  "
+>
+  <div
+    class="card"
+    (click)="$event.stopPropagation()"
+    style="
+      width: 100%;
+      max-width: 600px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 0;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-active);
+      background-color: var(--bg-surface);
+    "
+  >
+    <!-- Header -->
+    <div
+      style="
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1.25rem 1.5rem;
+        border-bottom: 1px solid var(--border-muted);
+        background-color: var(--bg-card);
+      "
+    >
+      <div>
+        <h2 style="font-size: 1.125rem; font-weight: 700; margin: 0; color: var(--text-primary)">
+          Log Attempt
+        </h2>
+        @if (problemTitle()) {
+          <p class="text-xs mt-0.5" style="color: var(--text-secondary)">{{ problemTitle() }}</p>
+        }
+      </div>
+      <button
+        type="button"
+        (click)="onClose()"
+        class="btn btn-ghost"
+        style="padding: 0.25rem 0.5rem; font-size: 1.25rem; line-height: 1; color: var(--text-secondary)"
+        aria-label="Close"
+      >
+        &times;
+      </button>
+    </div>
+
+    <!-- Form -->
+    <form [formGroup]="attemptForm" (ngSubmit)="onSubmit()" style="padding: 1.5rem" class="space-y-4">
+      @if (apiError()) {
+        <pt-error-alert [message]="apiError()!" />
+      }
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="form-group">
+          <label class="form-label" for="result">Result</label>
+          <select id="result" class="form-control" formControlName="result">
+            <option value="SOLVED">Solved</option>
+            <option value="PARTIALLY_SOLVED">Partially Solved</option>
+            <option value="FAILED">Failed</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="language">Language</label>
+          <select id="language" class="form-control" formControlName="language">
+            <option value="Java">Java</option>
+            <option value="Python">Python</option>
+            <option value="C++">C++</option>
+            <option value="TypeScript">TypeScript</option>
+            <option value="JavaScript">JavaScript</option>
+            <option value="Go">Go</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="timeTakenMinutes">Time Taken (minutes)</label>
+          <input
+            id="timeTakenMinutes"
+            type="number"
+            min="0"
+            class="form-control"
+            formControlName="timeTakenMinutes"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confidence">Confidence (1 - 5)</label>
+          <select id="confidence" class="form-control" formControlName="confidence">
+            <option [ngValue]="1">1 - Very Low</option>
+            <option [ngValue]="2">2 - Low</option>
+            <option [ngValue]="3">3 - Medium</option>
+            <option [ngValue]="4">4 - High</option>
+            <option [ngValue]="5">5 - Very High</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="assistanceLevel">Assistance Level</label>
+        <select id="assistanceLevel" class="form-control" formControlName="assistanceLevel">
+          <option value="None">None (Independent)</option>
+          <option value="Hints">Minor Hints</option>
+          <option value="Editorial">Read Editorial</option>
+          <option value="Solution">Watched / Read Solution</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="approachNotes">Approach Notes</label>
+        <textarea
+          id="approachNotes"
+          rows="3"
+          class="form-control"
+          placeholder="Key insight, time/space complexity, edge cases..."
+          formControlName="approachNotes"
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="solutionCode">Solution Code (optional)</label>
+        <textarea
+          id="solutionCode"
+          rows="4"
+          class="form-control font-mono text-xs"
+          placeholder="Paste your solution..."
+          formControlName="solutionCode"
+        ></textarea>
+      </div>
+
+      <div class="flex justify-end gap-3 pt-2">
+        <button type="button" (click)="onClose()" class="btn btn-ghost">Cancel</button>
+        <button type="submit" [disabled]="isSubmitting()" class="btn btn-primary">
+          {{ isSubmitting() ? 'Saving...' : 'Save Attempt' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

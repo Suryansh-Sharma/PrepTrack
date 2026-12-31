@@ -83,12 +83,12 @@ public class AuthController {
     }
 
     @PostMapping("/refresh")
-    public LoginResponse.AuthenticationInfo RegenerateAccessToken(@Valid RefreshTokenCommand command) {
+    public LoginResponse.AuthenticationInfo RegenerateAccessToken(@RequestBody @Valid RefreshTokenCommand command) {
         return refreshTokenCommandHandler.refresh(command);
     }
 
     @PostMapping("/logout")
-    public void Logout(@Valid RefreshTokenCommand command) {
+    public void Logout(@RequestBody @Valid RefreshTokenCommand command) {
         refreshTokenCommandHandler.logout(command);
     }
 
