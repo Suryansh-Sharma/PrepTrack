@@ -1,12 +1,12 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { PageResponse } from '../../../shared/models/commonTypes';
 import {
   CreateBulkProblem as CreateProblemBulk,
   CreateOrUpdateProblem,
   ProblemFilter,
   ProblemResponse,
-  ProblemsResponsePage,
 } from '../models/problem-model';
 
 @Injectable({
@@ -28,7 +28,7 @@ export class ProblemService {
     return this.http.delete(`${this.apiUrl}/${id}`, { responseType: 'text' });
   }
 
-  getProblems(filter: ProblemFilter = {}): Observable<ProblemsResponsePage> {
+  getProblems(filter: ProblemFilter = {}): Observable<PageResponse<ProblemResponse>> {
     let params = new HttpParams();
 
     if (filter.search) {
@@ -59,7 +59,7 @@ export class ProblemService {
       params = params.set('size', filter.size);
     }
 
-    return this.http.get<ProblemsResponsePage>(this.apiUrl, { params });
+    return this.http.get<PageResponse<ProblemResponse>>(this.apiUrl, { params });
   }
 
   createProblem(request: CreateOrUpdateProblem): Observable<string> {

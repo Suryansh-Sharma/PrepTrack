@@ -807,7 +807,6 @@ textarea.form-control-code {
 
   .heatmap-grid {
     display: grid;
-    grid-template-rows: column;
     grid-template-rows: repeat(7, 12px);
     grid-auto-columns: 12px;
     gap: 3px;

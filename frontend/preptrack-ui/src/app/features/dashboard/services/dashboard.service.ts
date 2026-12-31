@@ -1,11 +1,11 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { PageResponse } from '../../../shared/models/commonTypes';
 import {
   DashboardActivityItem,
   DashboardProgressResponse,
   DashboardResponse,
-  PageResponse,
   ProgressPeriod,
   TopicProgressResponse,
 } from '../models/dashboard.model';

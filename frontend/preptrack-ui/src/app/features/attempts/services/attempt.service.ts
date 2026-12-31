@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { PageResponse } from '../../dashboard/models/dashboard.model';
+import { PageResponse } from '../../../shared/models/commonTypes';
 import {
   AttemptResponse,
   CreateAttemptRequest,

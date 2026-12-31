@@ -47,16 +47,6 @@ export type CreateOrUpdateProblem = {
   externalProblemId: string;
 };
 
-export type ProblemsResponsePage = {
-  content: Array<ProblemResponse>;
-  page: number;
-  size: number;
-  totalElements: number;
-  totalPages: number;
-  first: boolean;
-  last: boolean;
-};
-
 export type CreateBulkProblem = {
   problems: Array<CreateOrUpdateProblem>;
 };

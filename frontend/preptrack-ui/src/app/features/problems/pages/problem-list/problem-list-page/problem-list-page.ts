@@ -1,6 +1,7 @@
 import { Component, OnInit, signal, Signal } from '@angular/core';
 import { ProblemService } from '../../../services/problem.service';
-import { DIFFICULTY, ProblemsResponsePage, ProblemFilter, CreateOrUpdateProblem } from '../../../models/problem-model';
+import { DIFFICULTY, ProblemResponse, ProblemFilter, CreateOrUpdateProblem } from '../../../models/problem-model';
+import { PageResponse } from '../../../../../shared/models/commonTypes';
 import { SpinnerComponent } from '../../../../../shared/components/spinner/spinner.component';
 import { LoginResponse } from '../../../../auth/models/login.modals';
 import { DatePipe, TitleCasePipe } from '@angular/common';
@@ -18,7 +19,7 @@ import { UserProblemService } from '../../../services/user-problem.service';
   styleUrl: './problem-list-page.css',
 })
 export class ProblemListPage implements OnInit {
-  problemResponsePage = signal<ProblemsResponsePage | null>(null);
+  problemResponsePage = signal<PageResponse<ProblemResponse> | null>(null);
 
   isLoading = signal<boolean>(true);
   error = signal<string | null>(null);

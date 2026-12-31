@@ -3,12 +3,12 @@ import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { finalize, forkJoin } from 'rxjs';
+import { PageResponse } from '../../shared/models/commonTypes';
 import { AuthService } from '../auth/services/auth.service';
 import {
   DashboardActivityItem,
   DashboardProgressResponse,
   DashboardResponse,
-  PageResponse,
   ProgressPeriod,
   TopicProgressResponse,
 } from './models/dashboard.model';
