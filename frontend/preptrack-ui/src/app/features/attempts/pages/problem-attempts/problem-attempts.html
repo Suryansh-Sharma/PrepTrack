@@ -90,6 +90,14 @@
               </span>
               <button
                 type="button"
+                (click)="openEditModal(a)"
+                class="btn btn-ghost text-xs"
+                style="padding: 0.25rem 0.625rem"
+              >
+                Edit
+              </button>
+              <button
+                type="button"
                 (click)="requestDelete(a.id)"
                 [disabled]="deletingId() === a.id"
                 class="btn btn-ghost text-xs"
@@ -130,7 +138,8 @@
   @if (isLogModalOpen()) {
     <pt-log-attempt-modal
       [problemId]="problemId()"
-      (closed)="isLogModalOpen.set(false)"
+      [attempt]="editingAttempt()"
+      (closed)="closeAttemptModal()"
       (saved)="onAttemptSaved()"
     />
   }

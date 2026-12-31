@@ -41,7 +41,7 @@
     >
       <div>
         <h2 style="font-size: 1.125rem; font-weight: 700; margin: 0; color: var(--text-primary)">
-          Log Attempt
+          {{ isEditMode() ? 'Edit Attempt' : 'Log Attempt' }}
         </h2>
         @if (problemTitle()) {
           <p class="text-xs mt-0.5" style="color: var(--text-secondary)">{{ problemTitle() }}</p>
@@ -144,7 +144,7 @@
       <div class="flex justify-end gap-3 pt-2">
         <button type="button" (click)="onClose()" class="btn btn-ghost">Cancel</button>
         <button type="submit" [disabled]="isSubmitting()" class="btn btn-primary">
-          {{ isSubmitting() ? 'Saving...' : 'Save Attempt' }}
+          {{ isSubmitting() ? 'Saving...' : isEditMode() ? 'Update Attempt' : 'Save Attempt' }}
         </button>
       </div>
     </form>
