@@ -92,12 +92,12 @@ All API endpoints are documented in full inside [docs/ARCHITECTURE.md](docs/ARCH
 - [x] Flyway migrations (`V1`–`V4`: auth, `catalog_problem`, `user_problem`, `attempt`, `review_schedule`, `review_history`)
 - [x] Problem catalog CRUD, bulk add, search & filtering
 - [x] My Problems API & UI (save, list, archive/unarchive, remove)
-- [ ] Inline edit UI for personal notes in My Problems
+- [x] Inline edit UI for personal notes in My Problems
 - [x] Log attempt API & modal (result, confidence, assistance, notes, solution code)
 - [x] Problem Attempt History page (view & delete)
-- [ ] Edit attempt UI
+- [x] Edit attempt UI
 - [x] SM-2 calculation (`SpacedRepetitionCalculator`), due/upcoming/history APIs, skip (+1d)
-- [ ] Parameterized unit tests for `SpacedRepetitionCalculator`
+- [x] Parameterized unit tests for `SpacedRepetitionCalculator`
 - [x] Dashboard, Flashcard review queue, and lazy-loaded Analytics page
 - [x] Centralized `<pt-error-alert>` and `<pt-confirm-dialog>` shared components
 
