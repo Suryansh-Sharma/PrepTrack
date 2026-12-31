@@ -26,6 +26,7 @@ export class ProblemListPage implements OnInit {
   error = signal<string | null>(null);
   isAddModalOpen = signal(false);
   isSubmitting = signal(false);
+  editingProblemId = signal<number | null>(null);
   addProblemError = signal<string | null>(null);
   selectedProblemForAttempt = signal<{ id: number; title: string } | null>(null);
   savingProblemId = signal<number | null>(null);
@@ -119,6 +120,7 @@ export class ProblemListPage implements OnInit {
   }
 
   openAddModal(): void {
+    this.editingProblemId.set(null);
     this.addProblemForm.reset({
       title: '',
       topic: '',
@@ -131,8 +133,23 @@ export class ProblemListPage implements OnInit {
     this.isAddModalOpen.set(true);
   }
 
+  openEditModal(problem: ProblemResponse): void {
+    this.editingProblemId.set(problem.id);
+    this.addProblemForm.reset({
+      title: problem.title,
+      topic: problem.topic,
+      difficulty: problem.difficulty,
+      externalLink: problem.externalLink,
+      source: problem.source ?? '',
+      externalProblemId: problem.externalProblemId ?? '',
+    });
+    this.addProblemError.set(null);
+    this.isAddModalOpen.set(true);
+  }
+
   closeAddModal(): void {
     this.isAddModalOpen.set(false);
+    this.editingProblemId.set(null);
     this.addProblemError.set(null);
   }
 
@@ -146,19 +163,26 @@ export class ProblemListPage implements OnInit {
     this.addProblemError.set(null);
 
     const formValue = this.addProblemForm.getRawValue() as CreateOrUpdateProblem;
+    const editingId = this.editingProblemId();
+    const request$ =
+      editingId !== null
+        ? this.problemService.updateProblem(editingId, formValue)
+        : this.problemService.createProblem(formValue);
 
-    this.problemService.createProblem(formValue).subscribe({
+    request$.subscribe({
       next: () => {
         this.isSubmitting.set(false);
-        this.toastService.success('Problem added successfully!');
+        this.toastService.success(
+          editingId !== null ? 'Problem updated successfully!' : 'Problem added successfully!'
+        );
         this.closeAddModal();
         this.loadProblems();
       },
       error: (err) => {
-        console.error('Failed to create problem:', err);
+        console.error('Failed to save problem:', err);
         this.isSubmitting.set(false);
         this.addProblemError.set(
-          err?.error?.message || err?.error || 'Failed to add problem. Please try again.'
+          err?.error?.message || err?.error || 'Failed to save problem. Please try again.'
         );
       },
     });
