@@ -13,10 +13,11 @@ import {
   TopicProgressResponse,
 } from './models/dashboard.model';
 import { DashboardService } from './services/dashboard.service';
+import { ErrorAlertComponent } from '../../shared/components/error-alert/error-alert.component';
 
 @Component({
   selector: 'pt-dashboard',
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, ErrorAlertComponent],
   templateUrl: './dashboard.html',
 })
 export class DashboardPage implements OnInit {

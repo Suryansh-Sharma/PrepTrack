@@ -4,13 +4,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ToastService } from '../../../../core/services/toast.service';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
 import { LogAttemptModal } from '../../components/log-attempt-modal/log-attempt-modal';
 import { AttemptResponse } from '../../models/attempt.model';
 import { AttemptService } from '../../services/attempt.service';
 
 @Component({
   selector: 'pt-problem-attempts',
-  imports: [DatePipe, RouterLink, LogAttemptModal],
+  imports: [DatePipe, RouterLink, LogAttemptModal, ErrorAlertComponent, ConfirmDialogComponent],
   templateUrl: './problem-attempts.html',
   styleUrl: './problem-attempts.css',
 })
@@ -24,6 +26,7 @@ export class ProblemAttempts implements OnInit {
   attempts = signal<AttemptResponse[]>([]);
   isLoading = signal<boolean>(true);
   deletingId = signal<number | null>(null);
+  pendingDeleteId = signal<number | null>(null);
   isLogModalOpen = signal<boolean>(false);
   error = signal<string | null>(null);
 
@@ -56,10 +59,23 @@ export class ProblemAttempts implements OnInit {
       });
   }
 
-  deleteAttempt(attemptId: number): void {
+  requestDelete(attemptId: number): void {
     if (this.deletingId() !== null) {
       return;
     }
+    this.pendingDeleteId.set(attemptId);
+  }
+
+  cancelDelete(): void {
+    this.pendingDeleteId.set(null);
+  }
+
+  confirmDelete(): void {
+    const attemptId = this.pendingDeleteId();
+    if (attemptId === null || this.deletingId() !== null) {
+      return;
+    }
+
     this.deletingId.set(attemptId);
     this.attemptService
       .deleteAttempt(attemptId)
@@ -69,6 +85,7 @@ export class ProblemAttempts implements OnInit {
       )
       .subscribe({
         next: () => {
+          this.pendingDeleteId.set(null);
           this.attempts.update((list) => list.filter((a) => a.id !== attemptId));
           this.toastService.success('Attempt deleted');
         },

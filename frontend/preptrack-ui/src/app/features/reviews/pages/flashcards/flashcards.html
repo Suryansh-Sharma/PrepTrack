@@ -39,20 +39,11 @@
       style="background-color: var(--bg-card); border: 1px solid var(--border-muted)"
     ></div>
   } @else if (error()) {
-    <!-- Error -->
-    <div
-      class="p-4 rounded-xl flex items-center justify-between"
-      style="
-        background: var(--bg-danger-dim);
-        color: var(--color-danger);
-        border: 1px solid var(--border-danger-dim);
-      "
-    >
-      <p class="text-sm">{{ error() }}</p>
-      <button type="button" (click)="loadReviews()" class="btn btn-primary" style="font-size: 0.75rem">
-        Retry
-      </button>
-    </div>
+    <pt-error-alert
+      [message]="error()!"
+      [showRetry]="true"
+      (retry)="loadReviews()"
+    />
   } @else if (currentCard(); as card) {
     <!-- Active Flashcard -->
     <div class="card p-8 space-y-6">

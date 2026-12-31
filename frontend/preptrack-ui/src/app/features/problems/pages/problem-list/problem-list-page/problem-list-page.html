@@ -64,18 +64,8 @@
         <!-- Form Body -->
         <form [formGroup]="addProblemForm" (ngSubmit)="onAddProblemSubmit()" style="padding: 1.5rem">
           @if (addProblemError()) {
-            <div
-              style="
-                background: var(--bg-danger-dim);
-                color: var(--color-danger);
-                border: 1px solid var(--border-danger-dim);
-                border-radius: 8px;
-                padding: 0.75rem 1rem;
-                margin-bottom: 1.25rem;
-                font-size: 0.875rem;
-              "
-            >
-              {{ addProblemError() }}
+            <div style="margin-bottom: 1.25rem">
+              <pt-error-alert [message]="addProblemError()!" />
             </div>
           }
 
@@ -264,8 +254,12 @@
       <pt-spinner [size]="40" [thickness]="4"></pt-spinner>
     </div>
   } @else if (error()) {
-    <div class="p-6 bg-danger-dim text-danger rounded-lg border border-danger-dim mb-6">
-      {{ error() }}
+    <div class="mb-6">
+      <pt-error-alert
+        [message]="error()!"
+        [showRetry]="true"
+        (retry)="loadProblems()"
+      />
     </div>
   } @else if (problemResponsePage()) {
     <div class="card overflow-hidden" style="padding: 0">

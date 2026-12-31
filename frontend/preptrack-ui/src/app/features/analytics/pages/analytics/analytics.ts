@@ -12,10 +12,11 @@ import {
 import { DashboardService } from '../../../dashboard/services/dashboard.service';
 import { ReviewHistoryItem } from '../../../reviews/models/review.model';
 import { ReviewService } from '../../../reviews/services/review.service';
+import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
 
 @Component({
   selector: 'pt-analytics',
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, ErrorAlertComponent],
   templateUrl: './analytics.html',
   styleUrl: './analytics.css',
 })

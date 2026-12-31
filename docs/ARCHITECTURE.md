@@ -114,6 +114,8 @@ frontend/preptrack-ui/src/app/
 │   └── sidebar-component/
 ├── shared/                       # Reusable, feature-agnostic building blocks
 │   ├── components/
+│   │   ├── confirm-dialog/       # <pt-confirm-dialog> for destructive actions
+│   │   ├── error-alert/          # <pt-error-alert> with optional (retry)
 │   │   ├── spinner/              # <pt-spinner [size]="40" [thickness]="4" />
 │   │   └── toast-container/      # Global toast outlet
 │   └── models/
@@ -177,8 +179,7 @@ Tailwind v4 places utilities (`p-*`, `m-*`, `gap-*`, `space-y-*`) in `@layer uti
 - **Layout / Cards:** `.app-layout`, `.app-header`, `.app-sidebar`, `.app-main`, `.card`, `.card-hoverable`, `.card-grid`, `.metric-card`
 - **Forms:** `.form-group`, `.form-label`, `.form-control`, `select.form-control` (includes `color-scheme: dark`), `textarea.form-control-code`, `.field-error`, `.search-wrapper`
 - **Domain UI:** `.badge-difficulty` (`.easy` / `.medium` / `.hard`), `.confidence-picker-container`, `.keyboard-legend`, `.heatmap-container`
-- **States:** `.skeleton-card`, `.skeleton-text`, `.empty-state` (`.empty-icon`, `.empty-title`, `.empty-description`)
-- **Known gaps to centralize next:** `<pt-error-alert>` (replaces duplicated inline danger boxes, and fixes broken `bg-danger-dim text-danger` classes in `problem-list-page.html`) and `<pt-confirm-dialog>` (for delete/remove actions).
+- **States:** `.skeleton-card`, `.skeleton-text`, `.empty-state` (`.empty-icon`, `.empty-title`, `.empty-description`), `<pt-error-alert>`, `<pt-confirm-dialog>`
 
 ---
 

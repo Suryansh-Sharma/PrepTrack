@@ -37,21 +37,11 @@
       }
     </div>
   } @else if (error()) {
-    <div
-      class="p-4 rounded-xl flex items-center justify-between"
-      style="
-        background: var(--bg-danger-dim);
-        color: var(--color-danger);
-        border: 1px solid var(--border-danger-dim);
-      "
-    >
-      <p class="text-sm">{{ error() }}</p>
-      @if (problemId()) {
-        <button type="button" (click)="loadAttempts()" class="btn btn-primary" style="font-size: 0.75rem">
-          Retry
-        </button>
-      }
-    </div>
+    <pt-error-alert
+      [message]="error()!"
+      [showRetry]="problemId() > 0"
+      (retry)="loadAttempts()"
+    />
   } @else if (attempts().length === 0) {
     <div class="card p-8 text-center space-y-3">
       <p class="text-base font-semibold" style="color: var(--text-primary)">No attempts yet</p>
@@ -100,7 +90,7 @@
               </span>
               <button
                 type="button"
-                (click)="deleteAttempt(a.id)"
+                (click)="requestDelete(a.id)"
                 [disabled]="deletingId() === a.id"
                 class="btn btn-ghost text-xs"
                 style="color: var(--color-danger); padding: 0.25rem 0.625rem"
@@ -142,6 +132,17 @@
       [problemId]="problemId()"
       (closed)="isLogModalOpen.set(false)"
       (saved)="onAttemptSaved()"
+    />
+  }
+
+  @if (pendingDeleteId() !== null) {
+    <pt-confirm-dialog
+      title="Delete Attempt"
+      message="Are you sure you want to delete this attempt? This action cannot be undone."
+      confirmLabel="Delete"
+      [isLoading]="deletingId() !== null"
+      (confirmed)="confirmDelete()"
+      (cancelled)="cancelDelete()"
     />
   }
 </div>

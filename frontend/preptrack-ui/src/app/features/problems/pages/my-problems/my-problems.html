@@ -28,24 +28,11 @@
       <pt-spinner [size]="40" [thickness]="4"></pt-spinner>
     </div>
   } @else if (error()) {
-    <div
-      class="p-4 rounded-xl flex items-center justify-between"
-      style="
-        background: var(--bg-danger-dim);
-        color: var(--color-danger);
-        border: 1px solid var(--border-danger-dim);
-      "
-    >
-      <p class="text-sm">{{ error() }}</p>
-      <button
-        type="button"
-        (click)="loadUserProblems()"
-        class="btn btn-primary"
-        style="font-size: 0.75rem"
-      >
-        Retry
-      </button>
-    </div>
+    <pt-error-alert
+      [message]="error()!"
+      [showRetry]="true"
+      (retry)="loadUserProblems()"
+    />
   } @else if (visibleProblems().length === 0) {
     <div class="card p-8 text-center space-y-3">
       <p class="text-base font-semibold" style="color: var(--text-primary)">
@@ -114,7 +101,7 @@
               </button>
               <button
                 type="button"
-                (click)="removeProblem(item.problem.id)"
+                (click)="requestRemove(item)"
                 [disabled]="updatingId() === item.problem.id"
                 class="btn btn-ghost text-xs"
                 style="padding: 0.375rem 0.75rem; color: var(--color-danger)"
@@ -132,5 +119,16 @@
         </div>
       }
     </div>
+  }
+
+  @if (pendingRemove(); as target) {
+    <pt-confirm-dialog
+      title="Remove Problem"
+      [message]="'Remove ' + target.problem.title + ' from My Problems?'"
+      confirmLabel="Remove"
+      [isLoading]="updatingId() !== null"
+      (confirmed)="confirmRemove()"
+      (cancelled)="cancelRemove()"
+    />
   }
 </div>

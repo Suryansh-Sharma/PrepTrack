@@ -11,10 +11,11 @@ import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angula
 import { ToastService } from '../../../../../core/services/toast.service';
 import { LogAttemptModal } from '../../../../attempts/components/log-attempt-modal/log-attempt-modal';
 import { UserProblemService } from '../../../services/user-problem.service';
+import { ErrorAlertComponent } from '../../../../../shared/components/error-alert/error-alert.component';
 
 @Component({
   selector: 'pt-problem-list-page',
-  imports: [SpinnerComponent, DatePipe, TitleCasePipe, ReactiveFormsModule, LogAttemptModal, RouterLink],
+  imports: [SpinnerComponent, DatePipe, TitleCasePipe, ReactiveFormsModule, LogAttemptModal, RouterLink, ErrorAlertComponent],
   templateUrl: './problem-list-page.html',
   styleUrl: './problem-list-page.css',
 })

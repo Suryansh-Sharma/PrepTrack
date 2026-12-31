@@ -5,10 +5,11 @@ import { finalize, forkJoin } from 'rxjs';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ReviewItem } from '../../models/review.model';
 import { ReviewService } from '../../services/review.service';
+import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
 
 @Component({
   selector: 'pt-flashcards',
-  imports: [DatePipe, DecimalPipe],
+  imports: [DatePipe, DecimalPipe, ErrorAlertComponent],
   templateUrl: './flashcards.html',
   styleUrl: './flashcards.css',
 })

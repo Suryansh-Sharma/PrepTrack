@@ -61,7 +61,7 @@ PrepTrack/
     └── src/app/
         ├── core/             # config/, guards/, interceptors/, services/
         ├── layout/           # auth-layout, main-layout, navbar, sidebar
-        ├── shared/           # components/ (spinner, toast-container), models/ (commonTypes.ts)
+        ├── shared/           # components/ (confirm-dialog, error-alert, spinner, toast-container), models/ (commonTypes.ts)
         └── features/         # auth/, dashboard/, problems/, attempts/, reviews/, analytics/
 ```
 
@@ -99,7 +99,7 @@ All API endpoints are documented in full inside [docs/ARCHITECTURE.md](docs/ARCH
 - [x] SM-2 calculation (`SpacedRepetitionCalculator`), due/upcoming/history APIs, skip (+1d)
 - [ ] Parameterized unit tests for `SpacedRepetitionCalculator`
 - [x] Dashboard, Flashcard review queue, and lazy-loaded Analytics page
-- [ ] Centralized `<pt-error-alert>` and `<pt-confirm-dialog>` shared components
+- [x] Centralized `<pt-error-alert>` and `<pt-confirm-dialog>` shared components
 
 ### Phase 3 — AI Layer (`Planned`)
 - [ ] AI code evaluation with structured responses

@@ -43,24 +43,11 @@
       }
     </div>
   } @else if (error()) {
-    <div
-      class="p-4 rounded-xl flex items-center justify-between"
-      style="
-        background: var(--bg-danger-dim);
-        color: var(--color-danger);
-        border: 1px solid var(--border-danger-dim);
-      "
-    >
-      <p class="text-sm">{{ error() }}</p>
-      <button
-        type="button"
-        (click)="loadDashboard()"
-        class="btn btn-primary"
-        style="font-size: 0.75rem"
-      >
-        Retry
-      </button>
-    </div>
+    <pt-error-alert
+      [message]="error()!"
+      [showRetry]="true"
+      (retry)="loadDashboard()"
+    />
   } @else if (dashboard(); as d) {
     <!-- Periodic Progress Section -->
     <div class="grid grid-cols-3 gap-4 mt-3">

@@ -61,18 +61,7 @@
     <!-- Form -->
     <form [formGroup]="attemptForm" (ngSubmit)="onSubmit()" style="padding: 1.5rem" class="space-y-4">
       @if (apiError()) {
-        <div
-          style="
-            background: var(--bg-danger-dim);
-            color: var(--color-danger);
-            border: 1px solid var(--border-danger-dim);
-            border-radius: 8px;
-            padding: 0.75rem 1rem;
-            font-size: 0.875rem;
-          "
-        >
-          {{ apiError() }}
-        </div>
+        <pt-error-alert [message]="apiError()!" />
       }
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

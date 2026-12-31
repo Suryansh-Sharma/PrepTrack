@@ -4,13 +4,15 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ToastService } from '../../../../core/services/toast.service';
+import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
+import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
 import { SpinnerComponent } from '../../../../shared/components/spinner/spinner.component';
 import { UserProblemResponse } from '../../models/problem-model';
 import { UserProblemService } from '../../services/user-problem.service';
 
 @Component({
   selector: 'pt-my-problems',
-  imports: [DatePipe, TitleCasePipe, RouterLink, SpinnerComponent],
+  imports: [DatePipe, TitleCasePipe, RouterLink, SpinnerComponent, ErrorAlertComponent, ConfirmDialogComponent],
   templateUrl: './my-problems.html',
   styleUrl: './my-problems.css',
 })
@@ -23,6 +25,7 @@ export class MyProblems implements OnInit {
   showArchived = signal<boolean>(false);
   isLoading = signal<boolean>(true);
   updatingId = signal<number | null>(null);
+  pendingRemove = signal<UserProblemResponse | null>(null);
   error = signal<string | null>(null);
 
   visibleProblems = computed(() =>
@@ -78,17 +81,30 @@ export class MyProblems implements OnInit {
               p.problem.id === item.problem.id ? { ...p, isArchived: nextArchived } : p,
             ),
           );
-          this.toastService.success(nextArchived ? 'Problem archived' : 'Problem unarchive');
+          this.toastService.success(nextArchived ? 'Problem archived' : 'Problem unarchived');
         },
         error: () => this.toastService.error('Failed to update problem'),
       });
   }
 
-  removeProblem(problemId: number): void {
+  requestRemove(item: UserProblemResponse): void {
     if (this.updatingId() !== null) {
       return;
     }
+    this.pendingRemove.set(item);
+  }
 
+  cancelRemove(): void {
+    this.pendingRemove.set(null);
+  }
+
+  confirmRemove(): void {
+    const item = this.pendingRemove();
+    if (!item || this.updatingId() !== null) {
+      return;
+    }
+
+    const problemId = item.problem.id;
     this.updatingId.set(problemId);
     this.userProblemService
       .removeUserProblem(problemId)
@@ -98,6 +114,7 @@ export class MyProblems implements OnInit {
       )
       .subscribe({
         next: () => {
+          this.pendingRemove.set(null);
           this.problems.update((list) => list.filter((p) => p.problem.id !== problemId));
           this.toastService.success('Removed from My Problems');
         },

@@ -5,10 +5,11 @@ import { finalize } from 'rxjs';
 import { ToastService } from '../../../../core/services/toast.service';
 import { AttemptResult, CreateAttemptRequest } from '../../models/attempt.model';
 import { AttemptService } from '../../services/attempt.service';
+import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
 
 @Component({
   selector: 'pt-log-attempt-modal',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, ErrorAlertComponent],
   templateUrl: './log-attempt-modal.html',
   styleUrl: './log-attempt-modal.css',
 })
