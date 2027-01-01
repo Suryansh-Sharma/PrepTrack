@@ -16,6 +16,12 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:disabled}
+    chat:
+      client:
+        enabled: false
 
 mailtrap:
   token: ${MAILTRAP_API_TOKEN}
@@ -26,6 +32,8 @@ app:
   frontend-url: ${APP_FRONTEND_URL:http://localhost:4200}
   verification-url: ${APP_VERIFICATION_URL:http://localhost:4200/verify-email}
   forgotpassword-url: ${APP_VERIFICATION_URL:http://localhost:4200/reset-password}
+  ai:
+    encryption-key: ${AI_ENCRYPTION_KEY:}
 
 security:
   jwt:
