@@ -1,0 +1,157 @@
+<div class="p-8 max-w-3xl mx-auto space-y-6">
+  <!-- Header -->
+  <div class="border-b border-muted pb-4">
+    <h1 class="text-3xl font-bold" style="color: var(--text-primary)">AI Settings</h1>
+    <p class="text-sm mt-1" style="color: var(--text-secondary)">
+      Bring your own API key (BYOK) for AI code and approach evaluations. Keys are encrypted at rest with AES-256-GCM.
+    </p>
+  </div>
+
+  @if (isLoading()) {
+    <div class="flex justify-center items-center min-h-[30vh]">
+      <pt-spinner [size]="40" [thickness]="4"></pt-spinner>
+    </div>
+  } @else if (error()) {
+    <pt-error-alert [message]="error()!" [showRetry]="true" (retry)="loadConfig()" />
+  } @else {
+    <!-- Current Status -->
+    <div class="card p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      @if (config()?.configured; as _configured) {
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span
+              class="text-xs font-semibold px-2 py-0.5 rounded"
+              style="background: var(--bg-success-dim); color: var(--color-success)"
+            >
+              Configured
+            </span>
+            <span class="text-sm font-semibold" style="color: var(--text-primary)">
+              {{ config()!.provider }} · {{ config()!.model }}
+            </span>
+          </div>
+          <p class="text-xs font-mono m-0" style="color: var(--text-secondary)">
+            Key: {{ config()!.keyHint }}
+            @if (config()!.updatedAt) {
+              · Updated {{ config()!.updatedAt | date: 'medium' }}
+            }
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-ghost text-xs shrink-0"
+          style="color: var(--color-danger)"
+          (click)="showDeleteConfirm.set(true)"
+        >
+          Remove Key
+        </button>
+      } @else {
+        <div>
+          <p class="text-sm font-medium m-0" style="color: var(--text-primary)">
+            No AI provider configured
+          </p>
+          <p class="text-xs mt-1 m-0" style="color: var(--text-secondary)">
+            Add a Gemini or OpenAI-compatible API key below to enable AI code reviews.
+          </p>
+        </div>
+      }
+    </div>
+
+    <!-- Config Form -->
+    <div class="card p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 class="text-base font-semibold m-0" style="color: var(--text-primary)">
+          {{ config()?.configured ? 'Update Provider & Key' : 'Connect Provider' }}
+        </h2>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            class="btn btn-ghost text-xs"
+            style="padding: 0.375rem 0.75rem"
+            (click)="applyPreset('gemini')"
+          >
+            Gemini Preset
+          </button>
+          <button
+            type="button"
+            class="btn btn-ghost text-xs"
+            style="padding: 0.375rem 0.75rem"
+            (click)="applyPreset('openai')"
+          >
+            OpenAI Preset
+          </button>
+        </div>
+      </div>
+
+      @if (saveError()) {
+        <pt-error-alert [message]="saveError()!" />
+      }
+
+      <form [formGroup]="configForm" (ngSubmit)="onSubmit()" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="form-group m-0">
+            <label class="form-label" for="ai-provider">Provider</label>
+            <input
+              id="ai-provider"
+              type="text"
+              class="form-control"
+              placeholder="gemini or openai"
+              formControlName="provider"
+            />
+          </div>
+
+          <div class="form-group m-0">
+            <label class="form-label" for="ai-model">Model</label>
+            <input
+              id="ai-model"
+              type="text"
+              class="form-control"
+              placeholder="gemini-3.5-flash-lite"
+              formControlName="model"
+            />
+          </div>
+        </div>
+
+        <div class="form-group m-0">
+          <label class="form-label" for="ai-base-url">OpenAI-Compatible Base URL</label>
+          <input
+            id="ai-base-url"
+            type="url"
+            class="form-control font-mono text-sm"
+            placeholder="https://generativelanguage.googleapis.com/v1beta/openai"
+            formControlName="baseUrl"
+          />
+        </div>
+
+        <div class="form-group m-0">
+          <label class="form-label" for="ai-api-key">API Key</label>
+          <input
+            id="ai-api-key"
+            type="password"
+            class="form-control font-mono text-sm"
+            autocomplete="off"
+            placeholder="Paste your API key (stored encrypted, never shown again)"
+            formControlName="apiKey"
+          />
+        </div>
+
+        <div class="flex justify-end pt-2">
+          <button type="submit" class="btn btn-primary" [disabled]="isSaving()">
+            {{ isSaving() ? 'Saving...' : 'Save Configuration' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+
+  @if (showDeleteConfirm()) {
+    <pt-confirm-dialog
+      title="Remove AI Key"
+      message="Remove your saved API key and provider settings? Past AI evaluations will remain in history."
+      confirmLabel="Remove"
+      [isLoading]="isDeleting()"
+      (confirmed)="confirmDelete()"
+      (cancelled)="showDeleteConfirm.set(false)"
+    />
+  }
+</div>
