@@ -6,6 +6,8 @@ import { finalize } from 'rxjs';
 import { ToastService } from '../../../../core/services/toast.service';
 import { ConfirmDialogComponent } from '../../../../shared/components/confirm-dialog/confirm-dialog.component';
 import { ErrorAlertComponent } from '../../../../shared/components/error-alert/error-alert.component';
+import { AiEvaluationResponse } from '../../../ai/models/ai.model';
+import { AiService } from '../../../ai/services/ai.service';
 import { LogAttemptModal } from '../../components/log-attempt-modal/log-attempt-modal';
 import { AttemptResponse } from '../../models/attempt.model';
 import { AttemptService } from '../../services/attempt.service';
@@ -19,6 +21,7 @@ import { AttemptService } from '../../services/attempt.service';
 export class ProblemAttempts implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly attemptService = inject(AttemptService);
+  private readonly aiService = inject(AiService);
   private readonly toastService = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -29,6 +32,10 @@ export class ProblemAttempts implements OnInit {
   pendingDeleteId = signal<number | null>(null);
   isLogModalOpen = signal<boolean>(false);
   editingAttempt = signal<AttemptResponse | null>(null);
+  evaluatingId = signal<number | null>(null);
+  loadingEvalId = signal<number | null>(null);
+  expandedEvalId = signal<number | null>(null);
+  evaluationsByAttempt = signal<Record<number, AiEvaluationResponse[]>>({});
   error = signal<string | null>(null);
 
   ngOnInit(): void {
@@ -107,5 +114,63 @@ export class ProblemAttempts implements OnInit {
   onAttemptSaved(): void {
     this.closeAttemptModal();
     this.loadAttempts();
+  }
+
+  evaluateAttempt(attemptId: number): void {
+    if (this.evaluatingId() !== null) {
+      return;
+    }
+
+    this.evaluatingId.set(attemptId);
+    this.expandedEvalId.set(attemptId);
+    this.aiService
+      .evaluateAttempt(attemptId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.evaluatingId.set(null)),
+      )
+      .subscribe({
+        next: (evaluation) => {
+          this.evaluationsByAttempt.update((map) => ({
+            ...map,
+            [attemptId]: [evaluation, ...(map[attemptId] ?? [])],
+          }));
+          if (evaluation.degraded) {
+            this.toastService.error(evaluation.summary);
+          } else {
+            this.toastService.success('AI evaluation complete');
+          }
+        },
+        error: () => this.toastService.error('Failed to evaluate attempt'),
+      });
+  }
+
+  toggleEvaluations(attemptId: number): void {
+    if (this.expandedEvalId() === attemptId) {
+      this.expandedEvalId.set(null);
+      return;
+    }
+
+    this.expandedEvalId.set(attemptId);
+    if (this.evaluationsByAttempt()[attemptId]) {
+      return;
+    }
+
+    this.loadingEvalId.set(attemptId);
+    this.aiService
+      .getAttemptEvaluations(attemptId)
+      .pipe(
+        takeUntilDestroyed(this.destroyRef),
+        finalize(() => this.loadingEvalId.set(null)),
+      )
+      .subscribe({
+        next: (evals) => {
+          this.evaluationsByAttempt.update((map) => ({
+            ...map,
+            [attemptId]: evals,
+          }));
+        },
+        error: () => this.toastService.error('Failed to load AI evaluations'),
+      });
   }
 }
