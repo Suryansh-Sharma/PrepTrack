@@ -90,6 +90,23 @@
               </span>
               <button
                 type="button"
+                (click)="toggleEvaluations(a.id)"
+                class="btn btn-ghost text-xs"
+                style="padding: 0.25rem 0.625rem"
+              >
+                {{ expandedEvalId() === a.id ? 'Hide AI' : 'AI History' }}
+              </button>
+              <button
+                type="button"
+                (click)="evaluateAttempt(a.id)"
+                [disabled]="evaluatingId() === a.id"
+                class="btn btn-cyber text-xs"
+                style="padding: 0.25rem 0.625rem"
+              >
+                {{ evaluatingId() === a.id ? 'Evaluating...' : 'Evaluate with AI' }}
+              </button>
+              <button
+                type="button"
                 (click)="openEditModal(a)"
                 class="btn btn-ghost text-xs"
                 style="padding: 0.25rem 0.625rem"
@@ -128,6 +145,116 @@
                 class="p-3 rounded-lg overflow-x-auto text-xs font-mono"
                 style="background-color: var(--bg-space); color: var(--text-primary); border: 1px solid var(--border-muted)"
               ><code>{{ a.solutionCode }}</code></pre>
+            </div>
+          }
+
+          @if (expandedEvalId() === a.id) {
+            <div
+              class="p-4 rounded-xl space-y-3"
+              style="
+                background-color: var(--bg-space);
+                border: 1px solid var(--color-accent);
+                box-shadow: 0 0 12px rgba(6, 182, 212, 0.08);
+              "
+            >
+              <div class="flex items-center justify-between">
+                <p class="text-xs font-semibold uppercase tracking-wider m-0" style="color: var(--color-accent)">
+                  AI Evaluations
+                </p>
+                <a
+                  routerLink="/settings/ai"
+                  class="text-xs hover:underline"
+                  style="color: var(--text-muted)"
+                >
+                  AI Settings
+                </a>
+              </div>
+
+              @if (loadingEvalId() === a.id) {
+                <p class="text-xs m-0" style="color: var(--text-secondary)">Loading evaluations...</p>
+              } @else if (evaluationsByAttempt()[a.id]?.length) {
+                <div class="space-y-3">
+                  @for (ev of evaluationsByAttempt()[a.id]; track ev.id) {
+                    <div
+                      class="p-3 rounded-lg space-y-2"
+                      style="background-color: var(--bg-surface); border: 1px solid var(--border-muted)"
+                    >
+                      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2">
+                          @if (ev.degraded) {
+                            <span
+                              class="px-2 py-0.5 rounded font-semibold"
+                              style="background: var(--bg-warning-dim); color: var(--color-warning)"
+                            >
+                              Degraded
+                            </span>
+                          } @else if (ev.score !== null) {
+                            <span
+                              class="px-2 py-0.5 rounded font-semibold"
+                              style="background: var(--color-accent-glow); color: var(--color-accent)"
+                            >
+                              Score {{ ev.score }}/10
+                            </span>
+                          }
+                          @if (ev.timeComplexity) {
+                            <span class="font-mono" style="color: var(--text-secondary)">
+                              Time: {{ ev.timeComplexity }}
+                            </span>
+                          }
+                          @if (ev.spaceComplexity) {
+                            <span class="font-mono" style="color: var(--text-secondary)">
+                              Space: {{ ev.spaceComplexity }}
+                            </span>
+                          }
+                        </div>
+                        <span style="color: var(--text-muted)">
+                          {{ ev.model }}
+                          @if (ev.latencyMs !== null) {
+                            · {{ ev.latencyMs }}ms
+                          }
+                          @if (ev.tokensUsed !== null) {
+                            · {{ ev.tokensUsed }} tok
+                          }
+                        </span>
+                      </div>
+
+                      <p class="text-sm m-0" style="color: var(--text-primary)">
+                        {{ ev.summary }}
+                      </p>
+
+                      @if (ev.bugsOrEdgeCases.length) {
+                        <div>
+                          <p class="text-xs font-semibold m-0 mb-1" style="color: var(--color-danger)">
+                            Bugs / Edge Cases
+                          </p>
+                          <ul class="list-disc list-inside text-xs space-y-0.5 m-0" style="color: var(--text-secondary)">
+                            @for (bug of ev.bugsOrEdgeCases; track bug) {
+                              <li>{{ bug }}</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+
+                      @if (ev.suggestions.length) {
+                        <div>
+                          <p class="text-xs font-semibold m-0 mb-1" style="color: var(--color-success)">
+                            Suggestions
+                          </p>
+                          <ul class="list-disc list-inside text-xs space-y-0.5 m-0" style="color: var(--text-secondary)">
+                            @for (tip of ev.suggestions; track tip) {
+                              <li>{{ tip }}</li>
+                            }
+                          </ul>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              } @else if (evaluatingId() !== a.id) {
+                <p class="text-xs m-0" style="color: var(--text-secondary)">
+                  No AI evaluations yet. Click "Evaluate with AI" to review this attempt.
+                </p>
+              }
             </div>
           }
         </div>

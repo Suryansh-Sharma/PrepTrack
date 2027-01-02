@@ -66,6 +66,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/analytics/pages/analytics/analytics').then((m) => m.Analytics),
       },
+      {
+        path: 'settings/ai',
+        loadComponent: () =>
+          import('./features/ai/pages/ai-settings/ai-settings').then((m) => m.AiSettings),
+      },
     ],
   },
 
